@@ -84,7 +84,7 @@ body {
    ========================================================================= */
 .hero {
   position: relative;
-  min-height: 880px;
+  min-height: 980px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -249,7 +249,7 @@ body {
   justify-content: center;
   gap: 18px;
   padding: 0 24px 0;
-  margin-top: -86px;
+  margin-top: 12px;
   width: 100%;
 }
 
@@ -371,7 +371,7 @@ body {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   gap: 56px;
-  align-items: center;
+  align-items: start;
 }
 
 .about-text {
@@ -386,6 +386,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding-top: 34px;
 }
 
 .photo-stack {
@@ -1172,6 +1173,10 @@ body {
    АДАПТИВНОСТЬ (ПК, ПЛАНШЕТЫ И ТЕЛЕФОНЫ)
    ========================================================================= */
 @media (max-width: 1150px) {
+  .hero {
+    min-height: 860px;
+  }
+
   .clip-item {
     flex-basis: 300px;
   }
@@ -1188,8 +1193,16 @@ body {
     height: 244px;
   }
 
+  .clips-carousel {
+    margin-top: 10px;
+  }
+
   .clips-viewport {
     height: 266px;
+  }
+
+  .about-stack-wrap {
+    padding-top: 28px;
   }
 
   .tickets-grid {
@@ -1219,7 +1232,7 @@ body {
   }
 
   .hero {
-    min-height: 750px;
+    min-height: 790px;
   }
 
   .hero-stage {
@@ -1236,19 +1249,23 @@ body {
   .point-contacts { right: 6%; top: 52%; }
 
   .clips-carousel {
-    margin-top: -64px;
+    margin-top: 14px;
     padding: 0 14px 0;
     gap: 10px;
   }
 
   .about-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 36px;
+    gap: 32px;
     text-align: center;
   }
 
   .about-text {
     margin-inline: auto;
+  }
+
+  .about-stack-wrap {
+    padding-top: 24px;
   }
 
   .contacts-stage {
@@ -1324,6 +1341,10 @@ body {
     height: 210px;
   }
 
+  .about-stack-wrap {
+    padding-top: 20px;
+  }
+
   .tickets-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1363,7 +1384,7 @@ body {
   }
 
   .hero {
-    min-height: 640px;
+    min-height: 700px;
   }
 
   .hero-content {
@@ -1383,7 +1404,7 @@ body {
   .point-contacts { right: 4%; top: 54%; }
 
   .clips-carousel {
-    margin-top: -42px;
+    margin-top: 16px;
     padding: 0 10px 0;
     gap: 8px;
   }
@@ -1412,6 +1433,10 @@ body {
 
   .clips-viewport {
     height: 184px;
+  }
+
+  .about-stack-wrap {
+    padding-top: 18px;
   }
 
   .photo-stack {
