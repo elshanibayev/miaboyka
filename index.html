@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>MIA BOYKA — Сольный тур</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23080808'/%3E%3Ctext x='50' y='52' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-weight='700' font-size='16' letter-spacing='1'%3ESPUTNIK%3C/text%3E%3Ctext x='64' y='63' text-anchor='middle' fill='%23cccccc' font-family='sans-serif' font-size='6' letter-spacing='1'%3ERECORDS%3C/text%3E%3Cg transform='rotate(-12 50 48)'%3E%3Cpath d='M 32,42 A 40,8 0 0,1 89,48 A 40,8 0 0,1 14,51' fill='none' stroke='%23ffffff' stroke-width='1.5' stroke-linecap='round'/%3E%3Ccircle cx='35' cy='55' r='2.8' fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ================= HERO ================= -->
+  <header class="hero" id="top">
+    <div class="hero-bg"></div>
+    <svg class="hero-streaks-svg" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="copperRay" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="rgba(255,146,72,0)" />
+          <stop offset="45%" stop-color="rgba(255,134,58,0.22)" />
+          <stop offset="100%" stop-color="rgba(255,134,58,0)" />
+        </linearGradient>
+      </defs>
+      <path d="M-120,40 L680,940" stroke="url(#copperRay)" stroke-width="110" />
+      <path d="M180,-80 L1020,940" stroke="url(#copperRay)" stroke-width="70" />
+      <path d="M620,-100 L1480,880" stroke="url(#copperRay)" stroke-width="120" />
+      <path d="M880,-100 L1580,680" stroke="url(#copperRay)" stroke-width="64" />
+    </svg>
+
+    <div class="hero-content">
+      <p class="hero-kicker">С О Л Ь Н Ы Й &nbsp; Т У Р</p>
+      <h1 class="hero-title">MIA BOYKA</h1>
+
+      <div class="hero-stage">
+        <div class="hero-artist-frame">
+          <img src="images/hero.webp" alt="MIA BOYKA" class="hero-artist" />
+        </div>
+
+        <a href="#tour" class="nav-point point-tour">
+          <span>График<br />выступлений</span>
+          <i></i>
+        </a>
+
+        <a href="#tracks" class="nav-point point-tracks">
+          <span>Треки</span>
+          <i></i>
+        </a>
+
+        <a href="#contacts" class="nav-point point-contacts">
+          <span>Контакты</span>
+          <i></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Бесконечная карусель клипов -->
+    <div class="clips-carousel">
+      <button type="button" class="circle-arrow" id="clipPrev" aria-label="Назад">‹</button>
+      <div class="clips-viewport" id="clipsViewport">
+        <div class="clips-track" id="clipsTrack">
+          <div class="clip-item" data-title="Всё понятно" data-video="https://www.youtube.com/watch?v=3SgvI2bXutU">
+            <img src="images/clips/vse-ponyatno.webp" alt="Всё понятно" draggable="false" />
+            <div class="clip-caption">
+              <small>MIA BOYKA</small>
+            </div>
+          </div>
+          <div class="clip-item active" data-title="Экспонат" data-video="https://www.youtube.com/watch?v=ipDp8Ishe3s">
+            <img src="images/clips/exponat.webp" alt="Экспонат" draggable="false" />
+            <div class="clip-caption">
+              <small>MIA BOYKA</small>
+            </div>
+          </div>
+          <div class="clip-item" data-title="Красива и молода" data-video="https://www.youtube.com/watch?v=p7qY-V1e3uU">
+            <img src="images/clips/krasiva.webp" alt="Красива и молода" draggable="false" />
+            <div class="clip-caption">
+              <small>MIA BOYKA</small>
+            </div>
+          </div>
+          <div class="clip-item" data-title="А он такой" data-video="https://www.youtube.com/watch?v=bcWfZLyEy38">
+            <img src="images/clips/a-on-takoy.webp" alt="А он такой" draggable="false" />
+            <div class="clip-caption">
+              <small>MIA BOYKA</small>
+            </div>
+          </div>
+          <div class="clip-item" data-title="Гагарин" data-video="https://www.youtube.com/watch?v=hlNgK7Eiz7s">
+            <img src="images/clips/gagarin.webp" alt="Гагарин" draggable="false" />
+            <div class="clip-caption">
+              <small>MIA BOYKA</small>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="circle-arrow" id="clipNext" aria-label="Вперёд">›</button>
+    </div>
+  </header>
+
+  <!-- ================= 1. ОБ АРТИСТЕ ================= -->
+  <section class="section about" id="about" data-reveal>
+    <div class="container about-grid">
+      <div>
+        <span class="eyebrow">Об артисте</span>
+        <h2 class="sec-title">МИА БОЙКА</h2>
+        <p class="about-text">
+          MIA BOYKA — певица, автор песен. ★ Из маленькой деревни и многодетной семьи ворвалась в шоу-бизнес, попала в рейтинг Forbes «30 до 30». ★ Её треки занимают лидирующие позиции всех музыкальных чартов России и стран СНГ. ★ MIA BOYKA является самой прослушиваемой исполнительницей в России по данным сервиса Я. Музыка в 2026 году. ★ Песня «Экспонат» попала в десятку мирового чарта Genius.
+        </p>
+      </div>
+
+      <div class="about-stack-wrap">
+        <div class="photo-stack" id="photoStack">
+          <img src="images/portrait-tour.webp" alt="Миа Бойка 1" class="stack-card active" draggable="false" />
+          <img src="images/third_party.jpeg" alt="Миа Бойка 2" class="stack-card next" draggable="false" />
+          <img src="images/photos.webp" alt="Миа Бойка 3" class="stack-card prev" draggable="false" />
+        </div>
+        <div class="stack-arrows">
+          <button type="button" id="stackPrev" aria-label="Назад">‹</button>
+          <button type="button" id="stackNext" aria-label="Вперёд">›</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 2. ГАСТРОЛЬНЫЙ ГРАФИК ================= -->
+  <section class="section tour" id="tour" data-reveal>
+    <div class="container">
+      <h2 class="sec-title">ГАСТРОЛЬНЫЙ ГРАФИК</h2>
+      <div class="tickets-grid" id="ticketsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= 3. ТРЕКИ ================= -->
+  <section class="section tracks" id="tracks" data-reveal>
+    <div class="container">
+      <span class="eyebrow">Дискография</span>
+      <h2 class="sec-title">ТРЕКИ</h2>
+      <p class="sec-sub">Слушайте все треки Мии на удобной платформе</p>
+    </div>
+
+    <div class="tracks-viewport" id="tracksViewport">
+      <div class="tracks-row" id="tracksRow"></div>
+    </div>
+  </section>
+
+  <!-- ================= 4. КОНТАКТЫ ================= -->
+  <footer class="contacts" id="contacts" data-reveal>
+    <div class="contacts-stage">
+      <!-- Центральный портрет -->
+      <div class="contacts-center-portrait">
+        <img src="images/contact.webp" alt="MIA BOYKA" />
+      </div>
+
+      <div class="contacts-grid">
+        <!-- ЛЕВАЯ КОЛОНКА -->
+        <div class="contacts-col-left">
+          <p class="contacts-demo-text">
+            Присылайте свой демо материал и контакты, мы обязательно его рассмотрим, и, если он нас заинтересует, мы сами с Вами свяжемся. Спасибо!
+          </p>
+
+          <div class="contact-block">
+            <span class="contact-label">По вопросам сотрудничества</span>
+            <a href="tel:+79853002644" class="contact-phone-big">+7 985 300 26 44</a>
+            <div class="contact-person-row">
+              <span class="contact-person">Эстер</span>
+              <div class="messenger-pills">
+                <a href="https://wa.me/79853002644" target="_blank" rel="noopener" class="messenger-circle" aria-label="WhatsApp Эстер" title="WhatsApp">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12.04 2a9.9 9.9 0 0 0-8.48 15.02L2 22l5.15-1.5A9.9 9.9 0 1 0 12.04 2zm5.78 13.97c-.24.68-1.42 1.3-1.97 1.38-.52.08-1.18.12-1.9-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5-4.38-5.15-4.58-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.6-.38.8-.38h.58c.19 0 .44-.07.69.52.25.6.86 2.1.93 2.25.08.15.13.33.02.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.8 1.32 1.72 2.14 1.18 1.05 2.18 1.38 2.48 1.53.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.68-.15.28.1 1.76.83 2.06.98.3.15.5.22.58.35.07.12.07.72-.17 1.4z"/>
+                  </svg>
+                </a>
+                <a href="https://t.me/+79853002644" target="_blank" rel="noopener" class="messenger-circle" aria-label="Telegram Эстер" title="Telegram">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M20.665 3.717 2.935 10.554c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- ИДЕАЛЬНАЯ КОПИЯ SPUTNIK RECORDS + СВЕТЯЩАЯСЯ ТОЧКА СО ШЛЕЙФОМ -->
+          <div class="sputnik-3d-logo" aria-label="SPUTNIK RECORDS">
+            <!-- Задняя половина незамкнутой орбиты (за буквами SPUTNIK) -->
+            <svg class="sputnik-svg sputnik-svg-back" viewBox="0 0 380 140" aria-hidden="true">
+              <defs>
+                <linearGradient id="sputnikBackArcGrad" x1="115" y1="0" x2="345" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+                  <stop offset="32%" stop-color="#ffffff" stop-opacity="0.55" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0.98" />
+                </linearGradient>
+                <filter id="dotGlowBack" x="-80%" y="-80%" width="260%" height="260%">
+                  <feGaussianBlur stdDeviation="2.5" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              <g id="orbitBackGroup" transform="rotate(-11.5 190 64)">
+                <path
+                  d="M 118,44.4 A 150,24 0 0,1 340,64"
+                  fill="none"
+                  stroke="url(#sputnikBackArcGrad)"
+                  stroke-width="1.65"
+                  stroke-linecap="round"
+                />
+                <g id="tailBackLayer" filter="url(#dotGlowBack)"></g>
+              </g>
+            </svg>
+
+            <span class="sputnik-brand-word">SPUTNIK</span>
+
+            <!-- Передняя половина незамкнутой орбиты (проходит перед буквами NIK и под SPUT) -->
+            <svg class="sputnik-svg sputnik-svg-front" viewBox="0 0 380 140" aria-hidden="true">
+              <defs>
+                <linearGradient id="sputnikFrontArcGrad" x1="48" y1="0" x2="345" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+                  <stop offset="16%" stop-color="#ffffff" stop-opacity="0.72" />
+                  <stop offset="45%" stop-color="#ffffff" stop-opacity="1" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="1" />
+                </linearGradient>
+                <filter id="dotGlowFront" x="-80%" y="-80%" width="260%" height="260%">
+                  <feGaussianBlur stdDeviation="3.2" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              <g id="orbitFrontGroup" transform="rotate(-11.5 190 64)">
+                <path
+                  d="M 340,64 A 150,24 0 0,1 215,87.4"
+                  fill="none"
+                  stroke="#080808"
+                  stroke-width="3.6"
+                  stroke-linecap="round"
+                  opacity="0.88"
+                />
+                <path
+                  d="M 340,64 A 150,24 0 0,1 52,73.5"
+                  fill="none"
+                  stroke="url(#sputnikFrontArcGrad)"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                />
+                <g id="tailFrontLayer" filter="url(#dotGlowFront)"></g>
+              </g>
+            </svg>
+
+            <span class="sputnik-brand-sub">RECORDS</span>
+          </div>
+        </div>
+
+        <!-- ПРАВАЯ КОЛОНКА -->
+        <div class="contacts-col-right">
+          <div class="contact-block">
+            <span class="contact-label">Концерты</span>
+            <a href="tel:+79958980968" class="contact-phone-big">+7 995 898 09 68</a>
+            <div class="contact-person-row">
+              <span class="contact-person">Руслан</span>
+              <div class="messenger-pills">
+                <a href="https://wa.me/79958980968" target="_blank" rel="noopener" class="messenger-circle" aria-label="WhatsApp Руслана" title="WhatsApp">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12.04 2a9.9 9.9 0 0 0-8.48 15.02L2 22l5.15-1.5A9.9 9.9 0 1 0 12.04 2zm5.78 13.97c-.24.68-1.42 1.3-1.97 1.38-.52.08-1.18.12-1.9-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5-4.38-5.15-4.58-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.6-.38.8-.38h.58c.19 0 .44-.07.69.52.25.6.86 2.1.93 2.25.08.15.13.33.02.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.8 1.32 1.72 2.14 1.18 1.05 2.18 1.38 2.48 1.53.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.68-.15.28.1 1.76.83 2.06.98.3.15.5.22.58.35.07.12.07.72-.17 1.4z"/>
+                  </svg>
+                </a>
+                <a href="https://t.me/+79958980968" target="_blank" rel="noopener" class="messenger-circle" aria-label="Telegram Руслана" title="Telegram">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M20.665 3.717 2.935 10.554c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7 современных квадратных иконок в один ряд на ПК -->
+          <div class="modern-socials" id="socialIconsRow"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <span>© 2026 MIA BOYKA</span>
+      <span>Музыка. Люди. Новые истории.</span>
+    </div>
+  </footer>
+
+  <!-- Модалка воспроизведения клипа -->
+  <div class="video-modal" id="videoModal" hidden>
+    <div class="video-modal-box">
+      <div class="video-modal-head">
+        <h3 id="videoModalTitle">MIA BOYKA</h3>
+        <div class="video-modal-actions">
+          <a href="#" target="_blank" rel="noopener" class="video-ext-link" id="videoExternalLink">Смотреть на YouTube ↗</a>
+          <button type="button" class="close-modal" id="closeVideoModal" aria-label="Закрыть">✕</button>
+        </div>
+      </div>
+      <div class="video-stage" id="videoStage"></div>
+      <p class="video-file-hint" id="videoFileHint" hidden>
+        YouTube блокирует встроенный плеер при открытии файла напрямую с диска (<code>file://</code>). Запустите сайт через Live Server или GitHub Pages (<code>http://</code> / <code>https://</code>), и клип заиграет прямо здесь.
+      </p>
+    </div>
+  </div>
+
+  <a href="#top" class="scroll-top" aria-label="Наверх">↑</a>
+  <script src="script.js"></script>
+</body>
+</html>

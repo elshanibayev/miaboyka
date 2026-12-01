@@ -1,0 +1,1433 @@
+/* =========================================================================
+   БАЗОВЫЕ ПЕРЕМЕННЫЕ И СБРОС СТИЛЕЙ
+   ========================================================================= */
+:root {
+  --bg: #0f0f0f;
+  --surface: #1b1b1b;
+  --gold: #a66a06;
+  --gold-bright: #df9313;
+  --text: #ffffff;
+  --muted: #a3a3a3;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+.section {
+  padding: 88px 0;
+}
+
+.eyebrow {
+  display: inline-block;
+  color: var(--gold-bright);
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.sec-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(36px, 4.4vw, 52px);
+  font-weight: 700;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.sec-sub {
+  color: #bcbcbc;
+  font-size: 18px;
+  margin-top: 8px;
+}
+
+/* Плавное появление секций при прокрутке */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* =========================================================================
+   HERO — ПЕРВЫЙ ЭКРАН
+   ========================================================================= */
+.hero {
+  position: relative;
+  min-height: 880px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: radial-gradient(ellipse 80% 62% at 50% 24%, #6a280a 0%, #2a0d04 52%, #0f0f0f 94%);
+  overflow: hidden;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 160px;
+  background: linear-gradient(to bottom, rgba(15, 15, 15, 0) 0%, #0f0f0f 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -34deg,
+    rgba(255, 122, 48, 0.055) 0px,
+    rgba(255, 122, 48, 0.055) 2px,
+    transparent 2px,
+    transparent 10px
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-streaks-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.72;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding-top: 28px;
+}
+
+.hero-kicker {
+  color: #d77e49;
+  font-size: clamp(12px, 1.4vw, 16px);
+  letter-spacing: 0.45em;
+  margin-bottom: 4px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(68px, 13.5vw, 184px);
+  line-height: 0.88;
+  background: linear-gradient(180deg, #ffffff 28%, #989898 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  user-select: none;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-stage {
+  position: relative;
+  max-width: 900px;
+  margin: -94px auto 0;
+  z-index: 2;
+}
+
+.hero-artist-frame {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  height: 515px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 2;
+}
+
+.hero-artist {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
+}
+
+/* Навигационные точки вокруг портрета: увеличивается ТОЛЬКО точка */
+.nav-point {
+  position: absolute;
+  z-index: 4;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.nav-point span {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+}
+
+.nav-point i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.24);
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.16);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              background 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+.nav-point i::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.nav-point:hover i {
+  transform: scale(1.3);
+  background: rgba(255, 255, 255, 0.38);
+  box-shadow: 0 0 22px rgba(255, 255, 255, 0.45);
+}
+
+.point-tour { left: 12%; top: 40%; text-align: left; align-items: flex-start; }
+.point-tracks { right: 20%; top: 28%; }
+.point-contacts { right: 12%; top: 50%; }
+
+/* =========================================================================
+   БЕСКОНЕЧНАЯ КАРУСЕЛЬ КЛИПОВ
+   ========================================================================= */
+.clips-carousel {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 0 24px 28px;
+  margin-top: -86px;
+}
+
+.clips-viewport {
+  position: relative;
+  overflow: hidden;
+  max-width: 1420px;
+  width: 100%;
+  height: 360px;
+  display: flex;
+  align-items: center;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+}
+
+.clips-viewport.dragging {
+  cursor: grabbing;
+}
+
+.clips-track {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.clips-track.no-transition,
+.clips-viewport.dragging .clips-track {
+  transition: none;
+}
+
+.clip-item {
+  position: relative;
+  flex: 0 0 380px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #161616;
+  cursor: pointer;
+  opacity: 0.84;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+  transition: flex-basis 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.35s ease,
+              box-shadow 0.35s ease;
+}
+
+.clip-item img {
+  width: 100%;
+  height: 214px;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.45s ease;
+}
+
+.clip-item.active {
+  flex-basis: 540px;
+  opacity: 1;
+  z-index: 2;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.68);
+}
+
+.clip-item.active img {
+  height: 294px;
+}
+
+.clip-item.active:hover img {
+  transform: scale(1.02);
+}
+
+.clip-caption {
+  display: none;
+  padding: 6px 16px;
+  background: #161616;
+}
+
+.clip-item.active .clip-caption {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.clip-caption small {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.circle-arrow {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(20, 20, 20, 0.88);
+  color: #ffffff;
+  font-size: 22px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+}
+
+.circle-arrow:hover {
+  background: rgba(42, 42, 42, 0.96);
+  border-color: rgba(255, 255, 255, 0.55);
+  transform: scale(1.06);
+}
+
+/* =========================================================================
+   1. ОБ АРТИСТЕ — ТЕКСТ И СТЕК ИЗ 3 ФОТО
+   ========================================================================= */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 56px;
+  align-items: center;
+}
+
+.about-text {
+  margin-top: 18px;
+  color: #cccccc;
+  font-size: 16px;
+  line-height: 1.65;
+  max-width: 560px;
+}
+
+.about-stack-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.photo-stack {
+  position: relative;
+  width: 330px;
+  height: 350px;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.photo-stack.dragging {
+  cursor: grabbing;
+}
+
+.stack-card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 22px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.45s ease,
+              box-shadow 0.35s ease;
+}
+
+.photo-stack.dragging .stack-card.active {
+  transition: none;
+}
+
+.stack-card.active {
+  z-index: 3;
+  transform: none;
+  opacity: 1;
+}
+
+.stack-card.prev {
+  z-index: 2;
+  transform: translate(-52px, 14px) rotate(-7deg) scale(0.92);
+  opacity: 0.72;
+}
+
+.stack-card.next {
+  z-index: 1;
+  transform: translate(52px, 16px) rotate(7deg) scale(0.92);
+  opacity: 0.72;
+}
+
+.stack-card.prev:hover,
+.stack-card.next:hover {
+  opacity: 0.88;
+}
+
+.stack-arrows {
+  display: flex;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.stack-arrows button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+  font-size: 22px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.stack-arrows button:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.45);
+  transform: scale(1.06);
+}
+
+/* =========================================================================
+   2. ГАСТРОЛЬНЫЙ ГРАФИК — БИЛЕТЫ С КРУГЛЫМИ ТОЧКАМИ
+   ========================================================================= */
+.tickets-grid {
+  margin-top: 30px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.ticket {
+  position: relative;
+  display: flex;
+  background: #222222;
+  color: #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.ticket::before,
+.ticket::after {
+  content: '';
+  position: absolute;
+  right: 35px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--bg);
+  z-index: 3;
+}
+
+.ticket::before {
+  top: -9px;
+}
+
+.ticket::after {
+  bottom: -9px;
+}
+
+.ticket:hover {
+  transform: translateY(-4px);
+  background: #f3f3f3;
+  color: #111111;
+}
+
+.ticket:hover .ticket-date {
+  color: #555555;
+}
+
+.ticket-body {
+  position: relative;
+  flex: 1;
+  padding: 22px 26px 22px 24px;
+}
+
+.ticket-body::after {
+  content: '';
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  right: -3.5px;
+  width: 7px;
+  background-image: radial-gradient(circle, var(--bg) 2.8px, transparent 3.2px);
+  background-size: 7px 14px;
+  background-repeat: repeat-y;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ticket h3 {
+  font-family: 'Oswald', sans-serif;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.ticket-date {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.ticket-price {
+  margin-top: 16px;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.ticket-buy {
+  display: block;
+  margin-top: 12px;
+  padding: 11px;
+  text-align: center;
+  background: var(--gold);
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.ticket-buy:hover {
+  background: var(--gold-bright);
+}
+
+.ticket-stub {
+  width: 44px;
+  flex-shrink: 0;
+}
+
+/* =========================================================================
+   3. ТРЕКИ — DRAG & MOVE + КНОПКИ БЕЗ ЗАЛИПАНИЯ
+   ========================================================================= */
+.tracks.section {
+  padding-bottom: 36px;
+}
+
+.tracks-viewport {
+  margin-top: 32px;
+  padding-left: max(40px, calc((100vw - 1320px) / 2 + 40px));
+  padding-right: 40px;
+  overflow-x: auto;
+  cursor: grab;
+  user-select: none;
+  scrollbar-width: none;
+}
+
+.tracks-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.tracks-viewport.dragging {
+  cursor: grabbing;
+}
+
+.tracks-row {
+  display: flex;
+  gap: 24px;
+  width: max-content;
+  padding: 14px 0 8px;
+}
+
+.track-card {
+  width: 292px;
+  flex-shrink: 0;
+}
+
+.track-cover {
+  aspect-ratio: 1 / 1;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.35s ease,
+              border-color 0.35s ease;
+}
+
+.track-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: transform 0.45s ease;
+}
+
+.track-cover:hover {
+  transform: translateY(-6px) rotate(-2deg) scale(1.03);
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.75);
+}
+
+.track-cover:hover img {
+  transform: scale(1.05);
+}
+
+.track-name {
+  margin-top: 14px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.platforms-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.platform-btn {
+  height: 46px;
+  border-radius: 12px;
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  outline: none;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.24s ease,
+              background 0.24s ease;
+}
+
+.platform-btn img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  border: none;
+  outline: none;
+  background: transparent;
+  transition: transform 0.24s ease;
+}
+
+@media (hover: hover) {
+  .platform-btn:hover {
+    transform: translateY(-2px) rotate(-2.5deg) scale(1.04);
+    background: #1c1c1c;
+    border-color: rgba(255, 255, 255, 0.72);
+  }
+
+  .platform-btn:hover img {
+    transform: scale(1.12);
+  }
+}
+
+.platform-btn:active {
+  transform: scale(0.97);
+}
+
+/* =========================================================================
+   4. КОНТАКТЫ — МИНИМАЛИСТИЧНЫЙ ФИНАЛЬНЫЙ ЭКРАН + SPUTNIK RECORDS
+   ========================================================================= */
+.contacts {
+  position: relative;
+  background: #080808;
+  overflow: hidden;
+}
+
+.contacts::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 54px;
+  background: linear-gradient(to bottom, #0f0f0f 0%, rgba(8, 8, 8, 0) 100%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.contacts-stage {
+  position: relative;
+  max-width: 1380px;
+  margin: 0 auto;
+  min-height: 680px;
+  padding: 36px 40px 44px;
+  display: flex;
+  align-items: stretch;
+}
+
+.contacts-center-portrait {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(740px, 64vw);
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.78) 12%,
+    #000 24%,
+    #000 72%,
+    rgba(0, 0, 0, 0.55) 86%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.78) 12%,
+    #000 24%,
+    #000 72%,
+    rgba(0, 0, 0, 0.55) 86%,
+    transparent 100%
+  );
+}
+
+.contacts-center-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 4%;
+  display: block;
+}
+
+.contacts-center-portrait::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, #0f0f0f 0%, rgba(8, 8, 8, 0) 11%),
+    linear-gradient(to top, #080808 0%, rgba(8, 8, 8, 0) 20%),
+    linear-gradient(to left, #080808 0%, rgba(8, 8, 8, 0.65) 12%, rgba(8, 8, 8, 0) 30%),
+    linear-gradient(to right, rgba(8, 8, 8, 0.55) 0%, rgba(8, 8, 8, 0) 18%);
+}
+
+.contacts-grid {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.contacts-col-left {
+  width: 390px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.contacts-col-right {
+  width: 500px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-top: 28px;
+  gap: 36px;
+}
+
+.contacts-demo-text {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 15px;
+  line-height: 1.55;
+  max-width: 380px;
+}
+
+.contact-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.contact-label {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.contact-phone-big {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(34px, 3.6vw, 50px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.contact-phone-big:hover {
+  color: var(--gold-bright);
+}
+
+.contact-person-row {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.contact-person {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.messenger-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.messenger-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #080808;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              background 0.22s ease,
+              color 0.22s ease;
+}
+
+.messenger-circle:hover {
+  transform: translateY(-2px) scale(1.08);
+  background: var(--gold-bright);
+  color: #ffffff;
+}
+
+/* =========================================================================
+   SPUTNIK RECORDS — ИДЕАЛЬНАЯ КОПИЯ ЛОГОТИПА + СВЕТЯЩАЯСЯ ТОЧКА СО ШЛЕЙФОМ
+   ========================================================================= */
+.sputnik-3d-logo {
+  position: relative;
+  width: 310px;
+  max-width: 100%;
+  aspect-ratio: 380 / 140;
+  margin-top: 14px;
+  user-select: none;
+}
+
+.sputnik-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sputnik-svg-back {
+  z-index: 1;
+}
+
+.sputnik-brand-word {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  transform: translate(-50%, -50%) scaleX(1.16);
+  transform-origin: center;
+  z-index: 2;
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-size: 37px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sputnik-svg-front {
+  z-index: 3;
+}
+
+.sputnik-brand-sub {
+  position: absolute;
+  right: 26px;
+  top: 66%;
+  transform: scaleX(1.08);
+  transform-origin: right center;
+  z-index: 4;
+  font-family: 'Montserrat', 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.94);
+  pointer-events: none;
+}
+
+/* =========================================================================
+   7 СОВРЕМЕННЫХ КВАДРАТНЫХ ИКОНОК В ОДИН РЯД (С АДАПТИВНЫМ УМЕНЬШЕНИЕМ)
+   ========================================================================= */
+.modern-socials {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(6px, 0.8vw, 11px);
+  width: 100%;
+}
+
+.modern-social-btn {
+  width: clamp(42px, 4.3vw, 60px);
+  height: clamp(42px, 4.3vw, 60px);
+  flex: 0 1 60px;
+  border-radius: clamp(10px, 1.1vw, 15px);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  text-decoration: none;
+  display: grid;
+  place-items: center;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              background 0.24s ease,
+              border-color 0.24s ease;
+}
+
+.modern-social-btn svg {
+  width: clamp(20px, 2vw, 27px);
+  height: clamp(20px, 2vw, 27px);
+  display: block;
+}
+
+.modern-social-btn:hover {
+  transform: translateY(-3px) scale(1.05);
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.footer-bar {
+  position: relative;
+  z-index: 4;
+  max-width: 1380px;
+  margin: 0 auto;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 18px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* =========================================================================
+   МОДАЛКА ВОСПРОИЗВЕДЕНИЯ КЛИПОВ (YOUTUBE / MP4)
+   ========================================================================= */
+.video-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.84);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  z-index: 70;
+  padding: 20px;
+}
+
+.video-modal[hidden] {
+  display: none;
+}
+
+.video-modal-box {
+  width: 100%;
+  max-width: 960px;
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8);
+}
+
+.video-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.video-modal-head h3 {
+  font-family: 'Oswald', sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.video-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.video-ext-link {
+  color: var(--gold-bright);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(223, 147, 19, 0.35);
+  background: rgba(223, 147, 19, 0.08);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.video-ext-link:hover {
+  background: rgba(223, 147, 19, 0.2);
+  border-color: var(--gold-bright);
+}
+
+.video-ext-link[hidden] {
+  display: none;
+}
+
+.close-modal {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #222222;
+  color: #ffffff;
+  font-size: 15px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.close-modal:hover {
+  background: #333333;
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.video-stage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000000;
+}
+
+.video-stage iframe,
+.video-stage video {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.video-file-hint {
+  padding: 12px 20px;
+  background: rgba(223, 147, 19, 0.12);
+  border-top: 1px solid rgba(223, 147, 19, 0.28);
+  color: #e8d5b2;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.video-file-hint[hidden] {
+  display: none;
+}
+
+.video-file-hint code {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 1px 6px;
+  border-radius: 5px;
+  color: #ffffff;
+}
+
+/* =========================================================================
+   КНОПКА «НАВЕРХ»
+   ========================================================================= */
+.scroll-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(24, 24, 24, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  text-decoration: none;
+  display: grid;
+  place-items: center;
+  z-index: 40;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.scroll-top:hover {
+  background: #2c2c2c;
+  border-color: var(--gold-bright);
+  transform: translateY(-2px);
+}
+
+/* =========================================================================
+   АДАПТИВНОСТЬ (РАЗДЕЛЬНЫЙ ЭКРАН ПК, ПЛАНШЕТЫ И ТЕЛЕФОНЫ)
+   ========================================================================= */
+@media (max-width: 1150px) {
+  .clip-item {
+    flex-basis: 300px;
+  }
+
+  .clip-item img {
+    height: 174px;
+  }
+
+  .clip-item.active {
+    flex-basis: 440px;
+  }
+
+  .clip-item.active img {
+    height: 244px;
+  }
+
+  .clips-viewport {
+    height: 310px;
+  }
+
+  .tickets-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .contacts-col-left {
+    width: 340px;
+  }
+
+  .contacts-col-right {
+    width: 430px;
+  }
+}
+
+@media (max-width: 920px) {
+  .container {
+    padding: 0 24px;
+  }
+
+  .section {
+    padding: 68px 0;
+  }
+
+  .hero {
+    min-height: 750px;
+  }
+
+  .hero-stage {
+    margin-top: -68px;
+  }
+
+  .hero-artist-frame {
+    max-width: 460px;
+    height: 430px;
+  }
+
+  .point-tour { left: 6%; top: 42%; }
+  .point-tracks { right: 12%; top: 28%; }
+  .point-contacts { right: 6%; top: 52%; }
+
+  .clips-carousel {
+    margin-top: -64px;
+    padding: 0 14px 24px;
+    gap: 10px;
+  }
+
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 44px;
+    text-align: center;
+  }
+
+  .about-text {
+    margin-inline: auto;
+  }
+
+  .contacts-stage {
+    min-height: auto;
+    padding: 32px 24px 36px;
+    flex-direction: column;
+  }
+
+  .contacts-center-portrait {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: min(500px, 100%);
+    height: 440px;
+    margin: 0 auto 24px;
+    order: -1;
+  }
+
+  .contacts-grid {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 36px;
+  }
+
+  .contacts-col-left,
+  .contacts-col-right {
+    width: 100%;
+    max-width: 520px;
+    align-items: center;
+    padding-top: 0;
+    gap: 28px;
+  }
+
+  .contacts-demo-text {
+    max-width: 480px;
+  }
+
+  .contact-block {
+    align-items: center;
+  }
+
+  .modern-socials {
+    justify-content: center;
+  }
+
+  .footer-bar {
+    padding: 18px 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  .clip-item {
+    flex-basis: 230px;
+  }
+
+  .clip-item img {
+    height: 146px;
+  }
+
+  .clip-item.active {
+    flex-basis: 310px;
+  }
+
+  .clip-item.active img {
+    height: 192px;
+  }
+
+  .clips-viewport {
+    height: 256px;
+  }
+
+  .tickets-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tracks-viewport {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .track-card {
+    width: 260px;
+  }
+
+  .nav-point {
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .nav-point i {
+    width: 22px;
+    height: 22px;
+  }
+
+  .nav-point i::after {
+    width: 8px;
+    height: 8px;
+  }
+}
+
+@media (max-width: 520px) {
+  .container {
+    padding: 0 18px;
+  }
+
+  .hero {
+    min-height: 660px;
+  }
+
+  .hero-content {
+    padding-top: 20px;
+  }
+
+  .hero-stage {
+    margin-top: -50px;
+  }
+
+  .hero-artist-frame {
+    height: 365px;
+  }
+
+  .point-tour { left: 4%; top: 42%; }
+  .point-tracks { right: 6%; top: 24%; }
+  .point-contacts { right: 4%; top: 54%; }
+
+  .clips-carousel {
+    margin-top: -48px;
+    padding: 0 10px 20px;
+    gap: 8px;
+  }
+
+  .circle-arrow {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+  }
+
+  .clip-item {
+    flex-basis: 200px;
+  }
+
+  .clip-item img {
+    height: 126px;
+  }
+
+  .clip-item.active {
+    flex-basis: 266px;
+  }
+
+  .clip-item.active img {
+    height: 168px;
+  }
+
+  .clips-viewport {
+    height: 228px;
+  }
+
+  .photo-stack {
+    width: 250px;
+    height: 274px;
+  }
+
+  .stack-card.prev {
+    transform: translate(-32px, 10px) rotate(-6deg) scale(0.92);
+  }
+
+  .stack-card.next {
+    transform: translate(32px, 12px) rotate(6deg) scale(0.92);
+  }
+
+  .sputnik-3d-logo {
+    width: 270px;
+  }
+
+  .sputnik-brand-word {
+    font-size: 32px;
+  }
+
+  .sputnik-brand-sub {
+    right: 22px;
+    font-size: 11px;
+  }
+
+  .modern-socials {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .modern-social-btn {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+  }
+
+  .footer-bar {
+    flex-direction: column;
+    text-align: center;
+    padding: 16px 18px;
+  }
+
+  .scroll-top {
+    right: 16px;
+    bottom: 16px;
+  }
+}
