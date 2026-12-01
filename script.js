@@ -521,8 +521,8 @@ document.addEventListener('DOMContentLoaded', () => {
         cover: 'images/album-1.webp',
         links: {
           yandex: 'https://music.yandex.ru/album/37531069',
-          apple: 'https://music.apple.com/ru/song/%D0%B1%D0%B0%D0%B7%D0%BE%D0%B2%D1%8B%D0%B9-%D0%BC%D0%B8%D0%BD%D0%B8%D0%BC%D1%83%D0%BC/6773334417',
-          vk: 'https://vk.com/audio?q=SABI%20MIA%20BOYKA%20%D0%91%D0%B0%D0%B7%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%BC%D0%B8%D0%BD%D0%B8%D0%BC%D1%83%D0%BC',
+          apple: 'https://music.apple.com/ru/song/%D0%B1%D0%B0%D0%B7%D0%BE%D0%B2%D1%8B%D0%B9-%D0%BC%D0%B8%D0%BD%D0%B8%D0%BC%D1%83%D%BC/6773334417',
+          vk: 'https://vk.com/audio?q=SABI%20MIA%20BOYKA%20%D0%91%D0%B0%D0%B7%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%BC%D0%B8%D0%BD%D0%B8%D0%BC%D1%83%D%BC',
           zvuk: 'https://zvuk.com/track/181324312',
         },
       },
@@ -532,7 +532,7 @@ document.addEventListener('DOMContentLoaded', () => {
         links: {
           yandex: 'https://music.yandex.ru/album/43765211/track/155320915',
           apple: 'https://music.apple.com/ru/song/%D0%BB%D1%83%D1%87%D1%88%D0%B5%D0%B5-%D0%B4%D0%BB%D1%8F-%D0%BC%D0%B5%D0%BD%D1%8F/6807014155',
-          vk: 'https://vk.com/audio?q=LIZA%20BOYKA%20MIA%20BOYKA%20%D0%9B%D1%83%D1%87%D1%88%D0%B5%D0%B5%20%D0%B4%D0%BB%D1%8F-%D0%BC%D0%B5%D0%BD%D1%8F',
+          vk: 'https://vk.com/audio?q=LIZA%20BOYKA%20MIA%20BOYKA%20%D0%9B%D1%83%D1%87%D1%88%D0%B5%D0%B5%20%D0%B4%D0%BB%D1%8F%20%D0%BC%D0%B5%D0%BD%D1%8F',
           zvuk: 'https://zvuk.com/track/186647779',
         },
       },
@@ -664,7 +664,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================================================
-  // 5. SPUTNIK RECORDS: ДВИЖЕНИЕ СТРОГО В ПРЕДЕЛАХ КОЛЬЦА И ЗАТУХАНИЕ В РАЗРЫВЕ
+  // 5. SPUTNIK RECORDS: СВЕТ ВДОЛЬ КОЛЬЦА, ГАСНЕТ В РАЗРЫВЕ, ЗАГОРАЕТСЯ ЗАНОВО
   // =========================================================================
   try {
     const orbitBackGroup = document.getElementById('orbitBackGroup');
@@ -679,17 +679,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const rx = 150;
       const ry = 24;
 
-      // Кольцо разорвано в верхней части (~-1.95 rad .. -1.15 rad, то есть 4.33 .. 5.13 rad).
-      // Двигаем точку только по активной дуге кольца (около 5.45 rad) и плавно тушим на её концах/разрыве,
-      // чтобы точка не выходила за рамки кольца и не светилась в пустоте.
-      const arcStartAngle = 5.15; // начало дуги сразу после верхнего разрыва (правый верх)
-      const arcSweep = Math.PI * 1.72; // проход по кольцу до левого верхнего края разрыва
+      // Разрыв дуги кольца находится сверху-справа (~ -1.35 .. -0.55 rad, то есть ~ 4.93 .. 5.73 rad).
+      // Поворачиваем угол так, чтобы точка двигалась вокруг кольца, гасла в разрыве и снова загоралась после него.
+      const gapCenterAngle = 5.33; // центр разрыва кольца (в радианах [0..2*PI))
+      const gapHalfAngle = 0.42;   // ширина зоны разрыва, где точка полностью гаснет
+      const fadeAngleSpan = 0.34;  // плавный переход в затухание и обратно
 
-      const cycleDurationMs = 4200;
+      const cycleDurationMs = 4600;
       const cycleStart = performance.now();
 
-      const tailCount = 12;
-      const tailSpan = 0.14;
+      const tailCount = 14;
+      const tailAngleStep = 0.042;
       const tailSegments = Array.from({ length: tailCount }, () => {
         const line = document.createElementNS(svgNS, 'line');
         line.setAttribute('stroke', '#ffffff');
@@ -700,58 +700,58 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const dotGroup = document.createElementNS(svgNS, 'g');
       dotGroup.innerHTML = `
-        <circle cx="0" cy="0" r="8.4" fill="rgba(255,255,255,0.28)" />
-        <circle cx="0" cy="0" r="4.8" fill="#ffffff" />
+        <circle cx="0" cy="0" r="8.6" fill="rgba(255,255,255,0.3)" />
+        <circle cx="0" cy="0" r="5" fill="#ffffff" />
       `;
       dotGroup.setAttribute('filter', 'url(#dotGlowFront)');
       orbitFrontGroup.appendChild(dotGroup);
 
       let dotInFront = true;
 
-      // Прогресс t в [0..1] задаёт угол строго вдоль дуги кольца
-      function tToAngle(t) {
-        const clamped = Math.max(0, Math.min(1, t));
-        return arcStartAngle + clamped * arcSweep;
+      function normalizeAngle(a) {
+        const twoPi = Math.PI * 2;
+        return ((a % twoPi) + twoPi) % twoPi;
       }
 
-      // Плавное затухание в начале и конце дуги (в зоне разрыва кольца)
-      function getArcFade(t) {
-        if (t < 0 || t > 1) return 0;
-        const edge = 0.14;
-        const fIn = Math.min(1, t / edge);
-        const fOut = Math.min(1, (1 - t) / edge);
-        const sIn = fIn * fIn * (3 - 2 * fIn);
-        const sOut = fOut * fOut * (3 - 2 * fOut);
-        return sIn * sOut;
+      // Возвращает 0 в месте разрыва кольца (где точка должна погаснуть)
+      // и 1 на остальной дуге кольца (где есть кольцо).
+      function getRingGlowFactor(theta) {
+        const norm = normalizeAngle(theta);
+        const twoPi = Math.PI * 2;
+        let diff = Math.abs(norm - normalizeAngle(gapCenterAngle));
+        if (diff > Math.PI) diff = twoPi - diff;
+
+        if (diff <= gapHalfAngle) return 0;
+        if (diff >= gapHalfAngle + fadeAngleSpan) return 1;
+        const k = (diff - gapHalfAngle) / fadeAngleSpan;
+        return k * k * (3 - 2 * k);
       }
 
       function animateGlowingDot(now) {
         const elapsed = (now - cycleStart) % cycleDurationMs;
-        const t = elapsed / cycleDurationMs;
+        const progress = elapsed / cycleDurationMs;
 
-        const angle = tToAngle(t);
+        // Движение по кругу: начинаем после разрыва и идём вокруг кольца
+        const baseStart = normalizeAngle(gapCenterAngle + gapHalfAngle + fadeAngleSpan * 0.5);
+        const angle = normalizeAngle(baseStart + progress * Math.PI * 2);
+
         const x = cx + rx * Math.cos(angle);
         const y = cy + ry * Math.sin(angle);
         const sinA = Math.sin(angle);
-        const fade = getArcFade(t);
+        const glowFactor = getRingGlowFactor(angle);
 
         tailSegments.forEach((seg, i) => {
-          const frac = i / (tailCount - 1);
-          const t1 = t - frac * tailSpan;
-          const t2 = t - Math.min(1, (i + 1) / (tailCount - 1)) * tailSpan;
-          const midT = (t1 + t2) * 0.5;
+          const a1 = normalizeAngle(angle - i * tailAngleStep);
+          const a2 = normalizeAngle(angle - (i + 1) * tailAngleStep);
+          const midA = normalizeAngle(angle - (i + 0.5) * tailAngleStep);
 
-          const segFade = getArcFade(midT);
-          if (midT < 0 || midT > 1 || segFade <= 0.005) {
+          const segGlow = getRingGlowFactor(midA);
+          if (segGlow <= 0.01) {
             seg.el.setAttribute('opacity', '0');
             return;
           }
 
-          const a1 = tToAngle(t1);
-          const a2 = tToAngle(t2);
-          const midA = tToAngle(midT);
           const segInFront = Math.sin(midA) >= 0;
-
           if (segInFront !== seg.inFront) {
             (segInFront ? tailFrontLayer : tailBackLayer).appendChild(seg.el);
             seg.inFront = segInFront;
@@ -762,9 +762,9 @@ document.addEventListener('DOMContentLoaded', () => {
           const x2 = cx + rx * Math.cos(a2);
           const y2 = cy + ry * Math.sin(a2);
 
-          const trailStrength = 1 - frac;
-          const strokeW = Math.max(0.8, 0.8 + 3.5 * trailStrength * trailStrength);
-          const segOpacity = trailStrength * trailStrength * 0.85 * segFade;
+          const trail = 1 - i / tailCount;
+          const strokeW = Math.max(0.8, 0.8 + 3.6 * trail * trail);
+          const segOpacity = trail * trail * 0.88 * segGlow;
 
           seg.el.setAttribute('x1', x1.toFixed(2));
           seg.el.setAttribute('y1', y1.toFixed(2));
@@ -786,7 +786,7 @@ document.addEventListener('DOMContentLoaded', () => {
           'transform',
           `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${scale.toFixed(3)})`
         );
-        dotGroup.setAttribute('opacity', fade.toFixed(3));
+        dotGroup.setAttribute('opacity', glowFactor.toFixed(3));
 
         requestAnimationFrame(animateGlowingDot);
       }
