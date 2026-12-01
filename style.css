@@ -466,7 +466,7 @@ body {
 }
 
 /* =========================================================================
-   2. ГАСТРОЛЬНЫЙ ГРАФИК — БИЛЕТЫ С КРУГЛЫМИ ТОЧКАМИ
+   2. ГАСТРОЛЬНЫЙ ГРАФИК — БИЛЕТЫ С ТОЧКАМИ РАЗРЕЗА
    ========================================================================= */
 .tickets-grid {
   margin-top: 30px;
@@ -478,14 +478,15 @@ body {
 .ticket {
   --stub-w: 44px;
   --notch-r: 9px;
-  --dot-r: 2.5px;
-  --dot-step: 12px;
+  --dot-r: 2.4px;
+  --dot-step: 11px;
   position: relative;
   display: flex;
   background: #222222;
   color: #ffffff;
   border-radius: 14px;
   overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
   transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease;
 }
 
@@ -498,6 +499,7 @@ body {
   height: calc(var(--notch-r) * 2);
   border-radius: 50%;
   background: var(--bg);
+  pointer-events: none;
   z-index: 3;
 }
 
@@ -509,14 +511,28 @@ body {
   bottom: calc(var(--notch-r) * -1);
 }
 
-.ticket:hover {
+.ticket.is-touched,
+.ticket:active {
   transform: translateY(-4px);
   background: #f3f3f3;
   color: #111111;
 }
 
-.ticket:hover .ticket-date {
+.ticket.is-touched .ticket-date,
+.ticket:active .ticket-date {
   color: #555555;
+}
+
+@media (hover: hover) {
+  .ticket:hover {
+    transform: translateY(-4px);
+    background: #f3f3f3;
+    color: #111111;
+  }
+
+  .ticket:hover .ticket-date {
+    color: #555555;
+  }
 }
 
 .ticket-body {
@@ -528,14 +544,18 @@ body {
 .ticket-body::after {
   content: '';
   position: absolute;
-  top: calc(var(--notch-r) + 8px);
-  bottom: calc(var(--notch-r) + 8px);
+  top: calc(var(--notch-r) + 6px);
+  bottom: calc(var(--notch-r) + 6px);
   right: calc(var(--dot-r) * -1);
   width: calc(var(--dot-r) * 2);
-  background-image: radial-gradient(circle, var(--bg) var(--dot-r), transparent calc(var(--dot-r) + 0.5px));
+  background-image: radial-gradient(
+    circle,
+    var(--bg) var(--dot-r),
+    transparent calc(var(--dot-r) + 0.4px)
+  );
   background-size: calc(var(--dot-r) * 2) var(--dot-step);
   background-repeat: repeat-y;
-  background-position: center top;
+  background-position: right center;
   pointer-events: none;
   z-index: 2;
 }
