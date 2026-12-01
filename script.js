@@ -521,8 +521,8 @@ document.addEventListener('DOMContentLoaded', () => {
         cover: 'images/album-1.webp',
         links: {
           yandex: 'https://music.yandex.ru/album/37531069',
-          apple: 'https://music.apple.com/ru/song/%D0%B1%D0%B0%D0%B7%D0%BE%D0%B2%D1%8B%D0%B9-%D0%BC%D0%B8%D0%BD%D0%B8%D0%BC%D1%83%D0%BC/6773334417',
-          vk: 'https://vk.com/audio?q=SABI%20MIA%20BOYKA%20%D0%91%D0%B0%D0%B7%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%BC%D0%B8%D0%BD%D0%B8%D0%BC%D1%83%D0%BC',
+          apple: 'https://music.apple.com/ru/song/%D0%B1%D0%B0%D0%B7%D0%BE%D0%B2%D1%8B%D0%B9-%D0%BC%D0%B8%D0%BD%D0%B8%D0%BC%D1%83%D%BC/6773334417',
+          vk: 'https://vk.com/audio?q=SABI%20MIA%20BOYKA%20%D0%91%D0%B0%D0%B7%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%BC%D0%B8%D0%BD%D0%B8%D0%BC%D1%83%D%BC',
           zvuk: 'https://zvuk.com/track/181324312',
         },
       },
@@ -664,7 +664,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================================================
-  // 5. SPUTNIK RECORDS: СВЕТЯЩАЯСЯ ТОЧКА В ПРЕДЕЛАХ КОЛЬЦА С ПЛАВНЫМ ЦИКЛОМ
+  // 5. SPUTNIK RECORDS: СВЕТ НА КОЛЬЦЕ, ЗАТУХАНИЕ В РАЗРЫВЕ И ПОВТОР ЦИКЛА
   // =========================================================================
   try {
     const orbitBackGroup = document.getElementById('orbitBackGroup');
@@ -679,12 +679,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const rx = 150;
       const ry = 24;
 
-      // Цикл по дуге кольца: от начала (0) до конца (1) и плавный сброс в начало
-      const cycleDurationMs = 4600;
+      // Разрыв дуги кольца находится в верхней части (~4.45..5.05 rad, то есть -1.83..-1.23 rad):
+      // там точка и хвост гаснут ("обрываются"), а вдоль кольца ярко горят и повторяются по кругу.
+      const cycleDurationMs = 4400;
       const cycleStart = performance.now();
 
       const tailCount = 12;
-      const tailSpan = 0.14;
+      const tailSpan = 0.13;
       const tailSegments = Array.from({ length: tailCount }, () => {
         const line = document.createElementNS(svgNS, 'line');
         line.setAttribute('stroke', '#ffffff');
@@ -695,39 +696,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const dotGroup = document.createElementNS(svgNS, 'g');
       dotGroup.innerHTML = `
-        <circle cx="0" cy="0" r="8.4" fill="rgba(255,255,255,0.28)" />
-        <circle cx="0" cy="0" r="4.8" fill="#ffffff" />
+        <circle cx="0" cy="0" r="8.6" fill="rgba(255,255,255,0.3)" />
+        <circle cx="0" cy="0" r="5" fill="#ffffff" />
       `;
       dotGroup.setAttribute('filter', 'url(#dotGlowFront)');
       orbitFrontGroup.appendChild(dotGroup);
 
       let dotInFront = true;
 
-      // Преобразует прогресс по кольцу [0..1] в угол на эллипсе (внутри границ кольца)
+      // Прогресс цикла [0..1] проходит по кольцу и затухает в зоне отсутствия кольца
       function progressToAngle(p) {
-        const clamped = Math.max(0, Math.min(1, p));
-        // Старт справа-снизу (~0.45 rad) и проход по кольцу на один полный оборот в пределах кольца
-        return 0.45 - clamped * (Math.PI * 1.92);
+        const wrapped = ((p % 1) + 1) % 1;
+        return 1.25 - wrapped * (Math.PI * 2);
       }
 
-      // Плавное проявление в начале кольца и плавное затухание в конце
-      function getLoopEnvelope(p) {
-        if (p < 0) return 0;
-        if (p > 1) return 0;
-        const fadeIn = Math.min(1, p / 0.14);
-        const fadeOut = Math.min(1, (1 - p) / 0.16);
-        return fadeIn * fadeIn * fadeOut * fadeOut;
+      // Ярко горит там, где есть кольцо, и плавно тухнет в разрыве кольца (верхняя дуга около -PI/2)
+      function getRingPresence(theta) {
+        const norm = ((theta % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        // Разрыв кольца приходится примерно на область 4.35..5.05 rad
+        const gapCenter = 4.70;
+        let diff = Math.abs(norm - gapCenter);
+        if (diff > Math.PI) diff = Math.PI * 2 - diff;
+
+        const gapHalfWidth = 0.42;
+        const fadeWidth = 0.28;
+        if (diff <= gapHalfWidth) return 0;
+        if (diff >= gapHalfWidth + fadeWidth) return 1;
+        const t = (diff - gapHalfWidth) / fadeWidth;
+        return t * t * (3 - 2 * t);
       }
 
       function animateGlowingDot(now) {
-        const elapsed = (now - cycleStart) % cycleDurationMs;
+        const elapsed = now - cycleStart;
         const p = elapsed / cycleDurationMs;
 
         const angle = progressToAngle(p);
         const x = cx + rx * Math.cos(angle);
         const y = cy + ry * Math.sin(angle);
         const sinA = Math.sin(angle);
-        const env = getLoopEnvelope(p);
+        const ringFactor = getRingPresence(angle);
 
         tailSegments.forEach((seg, i) => {
           const frac = i / (tailCount - 1);
@@ -735,17 +742,17 @@ document.addEventListener('DOMContentLoaded', () => {
           const p2 = p - Math.min(1, (i + 1) / (tailCount - 1)) * tailSpan;
           const midP = (p1 + p2) * 0.5;
 
-          const segEnv = getLoopEnvelope(midP);
-          if (segEnv <= 0.005 || midP < 0) {
+          const a1 = progressToAngle(p1);
+          const a2 = progressToAngle(p2);
+          const midA = progressToAngle(midP);
+          const segRingFactor = getRingPresence(midA);
+
+          if (segRingFactor <= 0.01) {
             seg.el.setAttribute('opacity', '0');
             return;
           }
 
-          const a1 = progressToAngle(Math.max(0, p1));
-          const a2 = progressToAngle(Math.max(0, p2));
-          const midA = (a1 + a2) * 0.5;
           const segInFront = Math.sin(midA) >= 0;
-
           if (segInFront !== seg.inFront) {
             (segInFront ? tailFrontLayer : tailBackLayer).appendChild(seg.el);
             seg.inFront = segInFront;
@@ -757,8 +764,8 @@ document.addEventListener('DOMContentLoaded', () => {
           const y2 = cy + ry * Math.sin(a2);
 
           const trailStrength = 1 - frac;
-          const strokeW = Math.max(0.8, 0.8 + 3.6 * trailStrength * trailStrength);
-          const segOpacity = trailStrength * trailStrength * 0.85 * segEnv;
+          const strokeW = Math.max(0.8, 0.9 + 3.6 * trailStrength * trailStrength);
+          const segOpacity = trailStrength * trailStrength * 0.88 * segRingFactor;
 
           seg.el.setAttribute('x1', x1.toFixed(2));
           seg.el.setAttribute('y1', y1.toFixed(2));
@@ -775,12 +782,12 @@ document.addEventListener('DOMContentLoaded', () => {
           dotInFront = isInFront;
         }
 
-        const scale = 0.78 + 0.28 * ((sinA + 1) * 0.5);
+        const scale = 0.8 + 0.26 * ((sinA + 1) * 0.5);
         dotGroup.setAttribute(
           'transform',
           `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${scale.toFixed(3)})`
         );
-        dotGroup.setAttribute('opacity', env.toFixed(3));
+        dotGroup.setAttribute('opacity', ringFactor.toFixed(3));
 
         requestAnimationFrame(animateGlowingDot);
       }
