@@ -1385,37 +1385,42 @@ body {
   }
 }
 
-/* Узкие экраны и разделённый экран (split screen) на ПК/планшетах */
+/* Узкие экраны и разделённый экран (split screen) на ПК/планшетах/телефонах */
 @media (max-width: 640px) {
   .hero {
     min-height: auto;
-    gap: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
   }
 
   .hero-stage {
-    margin-top: -18px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
+    margin-top: -12px;
+    padding-inline: 10px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    column-gap: 6px;
+    row-gap: 8px;
   }
 
   .hero-artist-frame {
-    height: 305px;
+    grid-column: 1 / -1;
+    height: 250px;
   }
 
   .point-tour,
   .point-tracks,
   .point-contacts {
     position: static;
-    flex-direction: row;
+    flex-direction: column-reverse;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
+    justify-content: flex-start;
+    gap: 5px;
     text-align: center;
     font-size: 11px;
     line-height: 1.15;
-    padding: 4px 6px;
+    padding: 2px;
   }
 
   .point-tour br {
@@ -1425,7 +1430,6 @@ body {
   .point-tour i,
   .point-tracks i,
   .point-contacts i {
-    order: -1;
     width: 18px;
     height: 18px;
   }
@@ -1438,8 +1442,8 @@ body {
   }
 
   .clips-carousel {
-    margin-top: 6px;
-    padding: 0 12px 76px;
+    margin-top: 10px;
+    padding: 0 12px 92px;
     gap: 8px;
   }
 }
@@ -1454,42 +1458,42 @@ body {
   }
 
   .hero-content {
-    padding-top: 18px;
+    padding-top: 16px;
   }
 
   .hero-artist-frame {
-    height: 285px;
+    height: 235px;
   }
 
   .clips-carousel {
-    padding: 0 10px 76px;
+    padding: 0 10px 92px;
     gap: 6px;
   }
 
   .circle-arrow {
-    width: 32px;
-    height: 32px;
-    font-size: 18px;
+    width: 30px;
+    height: 30px;
+    font-size: 17px;
   }
 
   .clip-item {
-    flex-basis: 186px;
+    flex-basis: 176px;
   }
 
   .clip-item img {
-    height: 118px;
+    height: 112px;
   }
 
   .clip-item.active {
-    flex-basis: 244px;
+    flex-basis: 232px;
   }
 
   .clip-item.active img {
-    height: 156px;
+    height: 148px;
   }
 
   .clips-viewport {
-    height: 214px;
+    height: 204px;
   }
 
   .ticket {
@@ -1543,6 +1547,7 @@ body {
 
   .scroll-top {
     right: 14px;
-    bottom: 72px;
+    bottom: 84px;
   }
 }
+```[cite: 3]
