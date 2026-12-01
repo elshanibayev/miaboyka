@@ -845,7 +845,7 @@ body {
 }
 
 .contacts-col-right {
-  width: 500px;
+  width: 380px;
   max-width: 100%;
   display: flex;
   flex-direction: column;
