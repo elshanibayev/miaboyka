@@ -664,7 +664,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
 // =========================================================================
-  // 5. SPUTNIK RECORDS: ПРОТИВ ЧАСОВОЙ СТРЕЛКИ + ТОЧНОЕ ЗАТУХАНИЕ В РАЗРЫВЕ СЛЕВА
+  // 5. SPUTNIK RECORDS: СВЕТЛЯЧОК СТРОГО ПО ЛИНИИ КОЛЬЦА (ПРОТИВ ЧАСОВОЙ)
   // =========================================================================
   try {
     const orbitBackGroup = document.getElementById('orbitBackGroup');
@@ -684,25 +684,92 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       const svgNS = 'http://www.w3.org/2000/svg';
-      const cx = 190;
-      const cy = 64;
-      const rx = 150;
-      const ry = 24;
 
-      // Разрыв кольца находится СЛЕВА (в радианах: PI = 3.14 — строго слева).
-      // При вращении ПРОТИВ часовой стрелки (угол уменьшается):
-      // - на gapEnd (верх-лево) кольцо обрывается -> светлячок гаснет;
-      // - внутри [gapStart..gapEnd] кольца нет -> светлячок полностью невидим;
-      // - на gapStart (низ-лево) кольцо начинается -> светлячок сразу загорается.
-      const gapStart = 2.62;
-      const gapEnd = 4.32;
-      const fadeSpan = 0.20;
+      // Находим реальные дуги кольца в SVG (переднюю и заднюю)
+      const frontPaths = Array.from(orbitFrontGroup.querySelectorAll('path')).filter(
+        (p) => p.getAttribute('stroke') !== '#080808'
+      );
+      const backPaths = Array.from(orbitBackGroup.querySelectorAll('path')).filter(
+        (p) => p.getAttribute('stroke') !== '#080808'
+      );
 
-      const cycleDurationMs = 4400;
-      const cycleStart = performance.now();
+      // Собираем единую траекторию по точкам самой дуги:
+      // от начала кольца (снизу-слева) -> через правый край -> до конца кольца (сверху-слева)
+      function samplePathPoints(pathEl, steps) {
+        const len = pathEl.getTotalLength();
+        const pts = [];
+        for (let i = 0; i <= steps; i++) {
+          const pt = pathEl.getPointAtLength((len * i) / steps);
+          pts.push({ x: pt.x, y: pt.y });
+        }
+        return pts;
+      }
+
+      let trackPoints = [];
+
+      if (frontPaths.length > 0 && backPaths.length > 0) {
+        let frontPts = samplePathPoints(frontPaths[0], 90);
+        let backPts = samplePathPoints(backPaths[0], 90);
+
+        // Передняя дуга должна идти слева направо (к правому изгибу кольца)
+        if (frontPts[0].x > frontPts[frontPts.length - 1].x) {
+          frontPts.reverse();
+        }
+        // Задняя дуга должна начинаться от правого изгиба кольца и идти влево
+        if (backPts[0].x < backPts[backPts.length - 1].x) {
+          backPts.reverse();
+        }
+
+        frontPts.forEach((p) => trackPoints.push({ x: p.x, y: p.y, inFront: true }));
+        backPts.forEach((p) => trackPoints.push({ x: p.x, y: p.y, inFront: false }));
+      } else {
+        // Резервный расчёт, если путь не найден
+        const cx = 190;
+        const cy = 64;
+        const rx = 150;
+        const ry = 24;
+        const startA = 2.45;
+        const endA = -2.25;
+        const steps = 180;
+        for (let i = 0; i <= steps; i++) {
+          const a = startA + ((endA - startA) * i) / steps;
+          trackPoints.push({
+            x: cx + rx * Math.cos(a),
+            y: cy + ry * Math.sin(a),
+            inFront: Math.sin(a) >= 0,
+          });
+        }
+      }
+
+      // Получаем точку на кривой по нормализованному прогрессу u в [0..1]
+      function getPointAtProgress(u) {
+        const clamped = Math.max(0, Math.min(1, u));
+        const exactIdx = clamped * (trackPoints.length - 1);
+        const idx0 = Math.floor(exactIdx);
+        const idx1 = Math.min(trackPoints.length - 1, idx0 + 1);
+        const frac = exactIdx - idx0;
+        const p0 = trackPoints[idx0];
+        const p1 = trackPoints[idx1];
+        return {
+          x: p0.x + (p1.x - p0.x) * frac,
+          y: p0.y + (p1.y - p0.y) * frac,
+          inFront: frac < 0.5 ? p0.inFront : p1.inFront,
+        };
+      }
+
+      // Плавное загорание в начале кольца (u = 0) и плавное затухание в конце кольца (u = 1)
+      function getEdgeFade(u) {
+        if (u < 0 || u > 1) return 0;
+        const fadeLen = 0.08;
+        const inFactor = Math.min(1, u / fadeLen);
+        const outFactor = Math.min(1, (1 - u) / fadeLen);
+        const smoothIn = inFactor * inFactor * (3 - 2 * inFactor);
+        const smoothOut = outFactor * outFactor * (3 - 2 * outFactor);
+        return smoothIn * smoothOut;
+      }
 
       const tailCount = 14;
-      const tailAngleStep = 0.036;
+      const tailLengthU = 0.075;
       const tailSegments = Array.from({ length: tailCount }, () => {
         const line = document.createElementNS(svgNS, 'line');
         line.setAttribute('stroke', '#ffffff');
@@ -713,100 +780,80 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const dotGroup = document.createElementNS(svgNS, 'g');
       dotGroup.innerHTML = `
-        <circle cx="0" cy="0" r="8.4" fill="rgba(255,255,255,0.28)" />
-        <circle cx="0" cy="0" r="4.8" fill="#ffffff" />
+        <circle cx="0" cy="0" r="8.2" fill="rgba(255,255,255,0.28)" />
+        <circle cx="0" cy="0" r="4.6" fill="#ffffff" />
       `;
       dotGroup.setAttribute('filter', 'url(#dotGlowFront)');
       orbitFrontGroup.appendChild(dotGroup);
 
       let dotInFront = true;
 
-      function normalizeAngle(a) {
-        const twoPi = Math.PI * 2;
-        return ((a % twoPi) + twoPi) % twoPi;
-      }
-
-      function getRingGlowFactor(theta) {
-        const a = normalizeAngle(theta);
-
-        // Внутри разрыва слева — полностью погашен
-        if (a >= gapStart && a <= gapEnd) return 0;
-
-        // Плавное затухание прямо перед обрывом (подходим к gapEnd сверху)
-        if (a > gapEnd && a < gapEnd + fadeSpan) {
-          const k = (a - gapEnd) / fadeSpan;
-          return k * k * (3 - 2 * k);
-        }
-
-        // Плавное загорание сразу при выходе на нижнюю дугу (после gapStart)
-        if (a < gapStart && a > gapStart - fadeSpan) {
-          const k = (gapStart - a) / fadeSpan;
-          return k * k * (3 - 2 * k);
-        }
-
-        return 1;
-      }
+      const activeDurationMs = 3400; // время пролёта по видимому кольцу
+      const gapPauseMs = 950;        // пауза пока светлячок в невидимом разрыве кольца
+      const totalCycleMs = activeDurationMs + gapPauseMs;
+      const cycleStart = performance.now();
 
       function animateGlowingDot(now) {
-        const elapsed = (now - cycleStart) % cycleDurationMs;
-        const progress = elapsed / cycleDurationMs;
+        const elapsed = (now - cycleStart) % totalCycleMs;
 
-        // Угол уменьшается -> вращение ПРОТИВ часовой стрелки
-        const angle = normalizeAngle(gapStart - progress * Math.PI * 2);
+        // Пока светлячок в пустом разрыве кольца — полностью скрыт
+        if (elapsed > activeDurationMs) {
+          dotGroup.setAttribute('opacity', '0');
+          tailSegments.forEach((seg) => seg.el.setAttribute('opacity', '0'));
+          requestAnimationFrame(animateGlowingDot);
+          return;
+        }
 
-        const x = cx + rx * Math.cos(angle);
-        const y = cy + ry * Math.sin(angle);
-        const sinA = Math.sin(angle);
-        const glowFactor = getRingGlowFactor(angle);
+        const u = elapsed / activeDurationMs;
+        const head = getPointAtProgress(u);
+        const headFade = getEdgeFade(u);
 
         tailSegments.forEach((seg, i) => {
-          // Хвост тянется позади точки (+tailAngleStep, т.к. точка идёт в минус)
-          const a1 = normalizeAngle(angle + i * tailAngleStep);
-          const a2 = normalizeAngle(angle + (i + 1) * tailAngleStep);
-          const midA = normalizeAngle(angle + (i + 0.5) * tailAngleStep);
+          const f1 = i / tailCount;
+          const f2 = (i + 1) / tailCount;
+          const u1 = u - f1 * tailLengthU;
+          const u2 = u - f2 * tailLengthU;
+          const midU = (u1 + u2) * 0.5;
 
-          const segGlow = getRingGlowFactor(midA);
-          if (segGlow <= 0.005) {
+          const segFade = getEdgeFade(midU);
+          if (midU < 0 || midU > 1 || segFade <= 0.005) {
             seg.el.setAttribute('opacity', '0');
             return;
           }
 
-          const segInFront = Math.sin(midA) >= 0;
-          if (segInFront !== seg.inFront) {
-            (segInFront ? tailFrontLayer : tailBackLayer).appendChild(seg.el);
-            seg.inFront = segInFront;
+          const pt1 = getPointAtProgress(u1);
+          const pt2 = getPointAtProgress(u2);
+          const midPt = getPointAtProgress(midU);
+
+          if (midPt.inFront !== seg.inFront) {
+            (midPt.inFront ? tailFrontLayer : tailBackLayer).appendChild(seg.el);
+            seg.inFront = midPt.inFront;
           }
 
-          const x1 = cx + rx * Math.cos(a1);
-          const y1 = cy + ry * Math.sin(a1);
-          const x2 = cx + rx * Math.cos(a2);
-          const y2 = cy + ry * Math.sin(a2);
+          const trail = 1 - f1;
+          const strokeW = Math.max(0.8, 0.8 + 3.5 * trail * trail);
+          const segOpacity = trail * trail * 0.88 * segFade;
 
-          const trail = 1 - i / tailCount;
-          const strokeW = Math.max(0.8, 0.8 + 3.6 * trail * trail);
-          const segOpacity = trail * trail * 0.88 * segGlow;
-
-          seg.el.setAttribute('x1', x1.toFixed(2));
-          seg.el.setAttribute('y1', y1.toFixed(2));
-          seg.el.setAttribute('x2', x2.toFixed(2));
-          seg.el.setAttribute('y2', y2.toFixed(2));
+          seg.el.setAttribute('x1', pt1.x.toFixed(2));
+          seg.el.setAttribute('y1', pt1.y.toFixed(2));
+          seg.el.setAttribute('x2', pt2.x.toFixed(2));
+          seg.el.setAttribute('y2', pt2.y.toFixed(2));
           seg.el.setAttribute('stroke-width', strokeW.toFixed(2));
           seg.el.setAttribute('opacity', segOpacity.toFixed(3));
         });
 
-        const isInFront = sinA >= 0;
-        if (isInFront !== dotInFront) {
-          (isInFront ? orbitFrontGroup : orbitBackGroup).appendChild(dotGroup);
-          dotGroup.setAttribute('filter', isInFront ? 'url(#dotGlowFront)' : 'url(#dotGlowBack)');
-          dotInFront = isInFront;
+        if (head.inFront !== dotInFront) {
+          (head.inFront ? orbitFrontGroup : orbitBackGroup).appendChild(dotGroup);
+          dotGroup.setAttribute('filter', head.inFront ? 'url(#dotGlowFront)' : 'url(#dotGlowBack)');
+          dotInFront = head.inFront;
         }
 
-        const scale = 0.8 + 0.25 * ((sinA + 1) * 0.5);
+        const scale = head.inFront ? 1.04 : 0.84;
         dotGroup.setAttribute(
           'transform',
-          `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${scale.toFixed(3)})`
+          `translate(${head.x.toFixed(2)} ${head.y.toFixed(2)}) scale(${scale.toFixed(2)})`
         );
-        dotGroup.setAttribute('opacity', glowFactor.toFixed(3));
+        dotGroup.setAttribute('opacity', headFade.toFixed(3));
 
         requestAnimationFrame(animateGlowingDot);
       }
