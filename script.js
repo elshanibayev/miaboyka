@@ -115,6 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const allClips = Array.from(clipsTrack.querySelectorAll('.clip-item'));
         let currentIdx = realCount + initialRealIdx;
         let currentTranslate = 0;
+        let wrapFrameId = null;
 
         function getClipMetrics() {
           const w = window.innerWidth;
@@ -132,8 +133,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         function applyClipPosition(animate = true) {
-          if (!animate) clipsTrack.classList.add('no-transition');
-          else clipsTrack.classList.remove('no-transition');
+          if (wrapFrameId) {
+            cancelAnimationFrame(wrapFrameId);
+            wrapFrameId = null;
+          }
+
+          if (!animate) {
+            clipsTrack.classList.add('no-transition');
+          } else {
+            clipsTrack.classList.remove('no-transition');
+          }
 
           allClips.forEach((el, i) => el.classList.toggle('active', i === currentIdx));
           currentTranslate = getTranslateForIndex(currentIdx);
@@ -141,8 +150,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
           if (!animate) {
             void clipsTrack.offsetHeight;
-            requestAnimationFrame(() => {
-              clipsTrack.classList.remove('no-transition');
+            wrapFrameId = requestAnimationFrame(() => {
+              wrapFrameId = requestAnimationFrame(() => {
+                clipsTrack.classList.remove('no-transition');
+                wrapFrameId = null;
+              });
             });
           }
         }
@@ -649,7 +661,6 @@ document.addEventListener('DOMContentLoaded', () => {
       let dotInFront = true;
       let angle = 1.9;
 
-      // Плавный профиль по всей окружности без резких обрывов и заломов
       function getSmoothArcFactor(theta) {
         const depth = (Math.sin(theta) + 1) * 0.5;
         return 0.65 + 0.35 * depth;
