@@ -664,7 +664,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
 // =========================================================================
-  // 5. SPUTNIK RECORDS: СВЕТЛЯЧОК СТРОГО ПО ЛИНИИ КОЛЬЦА (ПРОТИВ ЧАСОВОЙ)
+  // 5. SPUTNIK RECORDS: СВЕТЛЯЧОК СТРОГО ПО ЛИНИИ КОЛЬЦА (МЯГКИЙ ВЫХОД)
   // =========================================================================
   try {
     const orbitBackGroup = document.getElementById('orbitBackGroup');
@@ -685,7 +685,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const svgNS = 'http://www.w3.org/2000/svg';
 
-      // Находим реальные дуги кольца в SVG (переднюю и заднюю)
       const frontPaths = Array.from(orbitFrontGroup.querySelectorAll('path')).filter(
         (p) => p.getAttribute('stroke') !== '#080808'
       );
@@ -693,8 +692,6 @@ document.addEventListener('DOMContentLoaded', () => {
         (p) => p.getAttribute('stroke') !== '#080808'
       );
 
-      // Собираем единую траекторию по точкам самой дуги:
-      // от начала кольца (снизу-слева) -> через правый край -> до конца кольца (сверху-слева)
       function samplePathPoints(pathEl, steps) {
         const len = pathEl.getTotalLength();
         const pts = [];
@@ -711,11 +708,9 @@ document.addEventListener('DOMContentLoaded', () => {
         let frontPts = samplePathPoints(frontPaths[0], 90);
         let backPts = samplePathPoints(backPaths[0], 90);
 
-        // Передняя дуга должна идти слева направо (к правому изгибу кольца)
         if (frontPts[0].x > frontPts[frontPts.length - 1].x) {
           frontPts.reverse();
         }
-        // Задняя дуга должна начинаться от правого изгиба кольца и идти влево
         if (backPts[0].x < backPts[backPts.length - 1].x) {
           backPts.reverse();
         }
@@ -723,7 +718,6 @@ document.addEventListener('DOMContentLoaded', () => {
         frontPts.forEach((p) => trackPoints.push({ x: p.x, y: p.y, inFront: true }));
         backPts.forEach((p) => trackPoints.push({ x: p.x, y: p.y, inFront: false }));
       } else {
-        // Резервный расчёт, если путь не найден
         const cx = 190;
         const cy = 64;
         const rx = 150;
@@ -741,7 +735,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      // Получаем точку на кривой по нормализованному прогрессу u в [0..1]
       function getPointAtProgress(u) {
         const clamped = Math.max(0, Math.min(1, u));
         const exactIdx = clamped * (trackPoints.length - 1);
@@ -757,19 +750,23 @@ document.addEventListener('DOMContentLoaded', () => {
         };
       }
 
-      // Плавное загорание в начале кольца (u = 0) и плавное затухание в конце кольца (u = 1)
+      function smootherstep(t) {
+        const x = Math.max(0, Math.min(1, t));
+        return x * x * x * (x * (x * 6 - 15) + 10);
+      }
+
+      // Мягкое проявление в начале кольца (fadeInLen = 0.22) и плавное угасание в конце (fadeOutLen = 0.14)
       function getEdgeFade(u) {
-        if (u < 0 || u > 1) return 0;
-        const fadeLen = 0.08;
-        const inFactor = Math.min(1, u / fadeLen);
-        const outFactor = Math.min(1, (1 - u) / fadeLen);
-        const smoothIn = inFactor * inFactor * (3 - 2 * inFactor);
-        const smoothOut = outFactor * outFactor * (3 - 2 * outFactor);
+        if (u <= 0 || u >= 1) return 0;
+        const fadeInLen = 0.22;
+        const fadeOutLen = 0.14;
+        const smoothIn = smootherstep(u / fadeInLen);
+        const smoothOut = smootherstep((1 - u) / fadeOutLen);
         return smoothIn * smoothOut;
       }
 
       const tailCount = 14;
-      const tailLengthU = 0.075;
+      const tailLengthU = 0.085;
       const tailSegments = Array.from({ length: tailCount }, () => {
         const line = document.createElementNS(svgNS, 'line');
         line.setAttribute('stroke', '#ffffff');
@@ -788,15 +785,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
       let dotInFront = true;
 
-      const activeDurationMs = 3400; // время пролёта по видимому кольцу
-      const gapPauseMs = 950;        // пауза пока светлячок в невидимом разрыве кольца
+      const activeDurationMs = 3600;
+      const gapPauseMs = 950;
       const totalCycleMs = activeDurationMs + gapPauseMs;
       const cycleStart = performance.now();
 
       function animateGlowingDot(now) {
         const elapsed = (now - cycleStart) % totalCycleMs;
 
-        // Пока светлячок в пустом разрыве кольца — полностью скрыт
         if (elapsed > activeDurationMs) {
           dotGroup.setAttribute('opacity', '0');
           tailSegments.forEach((seg) => seg.el.setAttribute('opacity', '0'));
@@ -816,7 +812,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const midU = (u1 + u2) * 0.5;
 
           const segFade = getEdgeFade(midU);
-          if (midU < 0 || midU > 1 || segFade <= 0.005) {
+          if (midU <= 0 || midU >= 1 || segFade <= 0.004) {
             seg.el.setAttribute('opacity', '0');
             return;
           }
@@ -831,7 +827,7 @@ document.addEventListener('DOMContentLoaded', () => {
           }
 
           const trail = 1 - f1;
-          const strokeW = Math.max(0.8, 0.8 + 3.5 * trail * trail);
+          const strokeW = Math.max(0.7, (0.8 + 3.5 * trail * trail) * (0.55 + 0.45 * segFade));
           const segOpacity = trail * trail * 0.88 * segFade;
 
           seg.el.setAttribute('x1', pt1.x.toFixed(2));
@@ -848,10 +844,12 @@ document.addEventListener('DOMContentLoaded', () => {
           dotInFront = head.inFront;
         }
 
-        const scale = head.inFront ? 1.04 : 0.84;
+        // Точка мягко раскрывается по размеру вместе с проявлением свечения
+        const baseScale = head.inFront ? 1.04 : 0.84;
+        const scale = baseScale * (0.45 + 0.55 * headFade);
         dotGroup.setAttribute(
           'transform',
-          `translate(${head.x.toFixed(2)} ${head.y.toFixed(2)}) scale(${scale.toFixed(2)})`
+          `translate(${head.x.toFixed(2)} ${head.y.toFixed(2)}) scale(${scale.toFixed(3)})`
         );
         dotGroup.setAttribute('opacity', headFade.toFixed(3));
 
