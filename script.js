@@ -86,38 +86,37 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (clipsTrack && clipsViewport) {
-      const baseItems = Array.from(clipsTrack.querySelectorAll('.clip-item'));
-      const realCount = baseItems.length;
+      const originalItems = Array.from(clipsTrack.querySelectorAll('.clip-item'));
+      const realCount = originalItems.length;
 
       if (realCount > 0) {
-        let activeRealIdx = baseItems.findIndex((el) => el.classList.contains('active'));
-        if (activeRealIdx < 0) activeRealIdx = 1;
+        let initialRealIdx = originalItems.findIndex((el) => el.classList.contains('active'));
+        if (initialRealIdx < 0) initialRealIdx = 1;
 
-        const leftClones = baseItems.map((el) => {
-          const clone = el.cloneNode(true);
+        const prependClones = originalItems.map((node) => {
+          const clone = node.cloneNode(true);
           clone.classList.remove('active');
           return clone;
         });
-        const rightClones = baseItems.map((el) => {
-          const clone = el.cloneNode(true);
+        const appendClones = originalItems.map((node) => {
+          const clone = node.cloneNode(true);
           clone.classList.remove('active');
           return clone;
         });
 
         clipsTrack.innerHTML = '';
-        leftClones.forEach((el) => clipsTrack.appendChild(el));
-        baseItems.forEach((el) => {
-          el.classList.remove('active');
-          clipsTrack.appendChild(el);
+        prependClones.forEach((clone) => clipsTrack.appendChild(clone));
+        originalItems.forEach((node) => {
+          node.classList.remove('active');
+          clipsTrack.appendChild(node);
         });
-        rightClones.forEach((el) => clipsTrack.appendChild(el));
+        appendClones.forEach((clone) => clipsTrack.appendChild(clone));
 
-        const slides = Array.from(clipsTrack.querySelectorAll('.clip-item'));
-        let index = realCount + activeRealIdx;
-        let translateX = 0;
-        let wrapTimer = null;
+        const allClips = Array.from(clipsTrack.querySelectorAll('.clip-item'));
+        let currentIdx = realCount + initialRealIdx;
+        let currentTranslate = 0;
 
-        function getSizes() {
+        function getClipMetrics() {
           const w = window.innerWidth;
           if (w <= 520) return { side: 200, active: 266, gap: 22 };
           if (w <= 768) return { side: 230, active: 310, gap: 22 };
@@ -125,164 +124,165 @@ document.addEventListener('DOMContentLoaded', () => {
           return { side: 380, active: 540, gap: 22 };
         }
 
-        function computeOffset(targetIndex) {
-          const { side, active, gap } = getSizes();
-          const centerX = targetIndex * (side + gap) + active / 2;
-          return clipsViewport.clientWidth / 2 - centerX;
+        function getTranslateForIndex(idx) {
+          const { side, active, gap } = getClipMetrics();
+          const viewportW = clipsViewport.clientWidth;
+          const activeCenter = idx * (side + gap) + active / 2;
+          return viewportW / 2 - activeCenter;
         }
 
-        function setPosition(withAnimation = true) {
-          if (!withAnimation) {
-            clipsTrack.classList.add('no-transition');
-          } else {
-            clipsTrack.classList.remove('no-transition');
-          }
+        function applyClipPosition(animate = true) {
+          if (!animate) clipsTrack.classList.add('no-transition');
+          else clipsTrack.classList.remove('no-transition');
 
-          slides.forEach((slide, i) => {
-            slide.classList.toggle('active', i === index);
-          });
+          allClips.forEach((el, i) => el.classList.toggle('active', i === currentIdx));
+          currentTranslate = getTranslateForIndex(currentIdx);
+          clipsTrack.style.transform = `translate3d(${currentTranslate.toFixed(1)}px, 0, 0)`;
 
-          translateX = computeOffset(index);
-          clipsTrack.style.transform = `translate3d(${translateX.toFixed(1)}px, 0, 0)`;
-
-          if (!withAnimation) {
+          if (!animate) {
             void clipsTrack.offsetHeight;
-            clipsTrack.classList.remove('no-transition');
+            requestAnimationFrame(() => {
+              clipsTrack.classList.remove('no-transition');
+            });
           }
         }
 
-        function wrapIfNeeded() {
-          if (index < realCount) {
-            index += realCount;
-            setPosition(false);
-          } else if (index >= realCount * 2) {
-            index -= realCount;
-            setPosition(false);
+        function normalizeInfiniteIndex() {
+          if (currentIdx < realCount) {
+            currentIdx += realCount;
+            applyClipPosition(false);
+          } else if (currentIdx >= realCount * 2) {
+            currentIdx -= realCount;
+            applyClipPosition(false);
           }
         }
 
-        function scheduleWrap() {
-          clearTimeout(wrapTimer);
-          wrapTimer = setTimeout(wrapIfNeeded, 440);
+        function goToClip(nextIdx) {
+          currentIdx = nextIdx;
+          applyClipPosition(true);
         }
 
-        function moveBy(delta) {
-          clearTimeout(wrapTimer);
-          index += delta;
-          setPosition(true);
-          scheduleWrap();
+        function stepClip(delta) {
+          normalizeInfiniteIndex();
+          currentIdx += delta;
+          applyClipPosition(true);
         }
 
-        function moveTo(targetIndex) {
-          clearTimeout(wrapTimer);
-          index = targetIndex;
-          setPosition(true);
-          scheduleWrap();
-        }
+        clipsTrack.addEventListener('transitionend', (e) => {
+          if (e.target !== clipsTrack || e.propertyName !== 'transform') return;
+          normalizeInfiniteIndex();
+        });
 
-        function getNearestSlideIndex(currentOffset) {
-          const { side, active, gap } = getSizes();
-          const viewportMid = clipsViewport.clientWidth / 2;
-          let bestIndex = index;
-          let bestDistance = Infinity;
-          let leftEdge = 0;
+        function findClosestClipToCenter(liveTranslate) {
+          const { side, active, gap } = getClipMetrics();
+          const viewportCenter = clipsViewport.clientWidth / 2;
 
-          for (let i = 0; i < slides.length; i++) {
-            const width = i === index ? active : side;
-            const slideMid = currentOffset + leftEdge + width / 2;
-            const distance = Math.abs(slideMid - viewportMid);
-            if (distance < bestDistance) {
-              bestDistance = distance;
-              bestIndex = i;
+          let bestIdx = currentIdx;
+          let minDist = Infinity;
+          let cursorX = 0;
+
+          for (let i = 0; i < allClips.length; i++) {
+            const itemWidth = i === currentIdx ? active : side;
+            const itemCenterInViewport = liveTranslate + cursorX + itemWidth / 2;
+            const dist = Math.abs(itemCenterInViewport - viewportCenter);
+            if (dist < minDist) {
+              minDist = dist;
+              bestIdx = i;
             }
-            leftEdge += width + gap;
+            cursorX += itemWidth + gap;
           }
 
-          return bestIndex;
+          return bestIdx;
         }
 
-        let dragging = false;
-        let dragStartX = 0;
-        let dragDeltaX = 0;
-        let dragMoved = false;
+        let isClipDragging = false;
+        let clipStartX = 0;
+        let clipDragDelta = 0;
+        let clipMoved = false;
 
-        function onDragStart(clientX) {
-          clearTimeout(wrapTimer);
-          wrapIfNeeded();
-          dragging = true;
-          dragStartX = clientX;
-          dragDeltaX = 0;
-          dragMoved = false;
+        function startClipDrag(clientX) {
+          normalizeInfiniteIndex();
+          isClipDragging = true;
+          clipStartX = clientX;
+          clipDragDelta = 0;
+          clipMoved = false;
           clipsViewport.classList.add('dragging');
         }
 
-        function onDragMove(clientX) {
-          if (!dragging) return;
-          dragDeltaX = clientX - dragStartX;
-          if (Math.abs(dragDeltaX) > 6) dragMoved = true;
-          clipsTrack.style.transform = `translate3d(${(translateX + dragDeltaX).toFixed(1)}px, 0, 0)`;
+        function moveClipDrag(clientX) {
+          if (!isClipDragging) return;
+          clipDragDelta = clientX - clipStartX;
+          if (Math.abs(clipDragDelta) > 6) clipMoved = true;
+          clipsTrack.style.transform = `translate3d(${(currentTranslate + clipDragDelta).toFixed(1)}px, 0, 0)`;
         }
 
-        function onDragEnd() {
-          if (!dragging) return;
-          dragging = false;
+        function endClipDrag() {
+          if (!isClipDragging) return;
+          isClipDragging = false;
           clipsViewport.classList.remove('dragging');
 
-          if (!dragMoved || Math.abs(dragDeltaX) < 6) {
-            setPosition(true);
+          if (!clipMoved || Math.abs(clipDragDelta) < 6) {
+            applyClipPosition(true);
             return;
           }
 
-          const nearest = getNearestSlideIndex(translateX + dragDeltaX);
-          moveTo(nearest);
+          const liveTranslate = currentTranslate + clipDragDelta;
+          const closestIdx = findClosestClipToCenter(liveTranslate);
+          goToClip(closestIdx);
         }
 
         clipsViewport.addEventListener('mousedown', (e) => {
           if (e.button !== 0) return;
           e.preventDefault();
-          onDragStart(e.clientX);
+          startClipDrag(e.clientX);
         });
-        window.addEventListener('mousemove', (e) => onDragMove(e.clientX));
-        window.addEventListener('mouseup', onDragEnd);
+        window.addEventListener('mousemove', (e) => moveClipDrag(e.clientX));
+        window.addEventListener('mouseup', endClipDrag);
 
         clipsViewport.addEventListener('touchstart', (e) => {
-          if (e.touches.length === 1) onDragStart(e.touches[0].clientX);
+          if (e.touches.length === 1) startClipDrag(e.touches[0].clientX);
         }, { passive: true });
         clipsViewport.addEventListener('touchmove', (e) => {
-          if (e.touches.length === 1) onDragMove(e.touches[0].clientX);
+          if (e.touches.length === 1) moveClipDrag(e.touches[0].clientX);
         }, { passive: true });
-        clipsViewport.addEventListener('touchend', onDragEnd);
+        clipsViewport.addEventListener('touchend', endClipDrag);
 
-        let wheelStepLock = false;
+        let wheelAccum = 0;
+        let wheelResetTimer = null;
         clipsViewport.addEventListener('wheel', (e) => {
-          const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-          if (Math.abs(delta) > 8) {
+          const horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+          if (Math.abs(horiz) > 4) {
             e.preventDefault();
-            if (wheelStepLock) return;
-            wheelStepLock = true;
-            moveBy(delta > 0 ? 1 : -1);
-            setTimeout(() => {
-              wheelStepLock = false;
-            }, 140);
+            wheelAccum += horiz;
+            clearTimeout(wheelResetTimer);
+            wheelResetTimer = setTimeout(() => {
+              wheelAccum = 0;
+            }, 130);
+
+            if (Math.abs(wheelAccum) >= 40) {
+              const dir = wheelAccum > 0 ? 1 : -1;
+              wheelAccum = 0;
+              stepClip(dir);
+            }
           }
         }, { passive: false });
 
-        slides.forEach((slide, i) => {
-          slide.addEventListener('click', () => {
-            if (dragMoved) return;
-            if (i === index) {
-              openVideoModal(slide.dataset.title || 'Клип', slide.dataset.video || '');
+        allClips.forEach((item, idx) => {
+          item.addEventListener('click', () => {
+            if (clipMoved) return;
+            if (idx === currentIdx) {
+              openVideoModal(item.dataset.title || 'Клип', item.dataset.video || '');
             } else {
-              moveTo(i);
+              goToClip(idx);
             }
           });
         });
 
-        if (clipNextBtn) clipNextBtn.addEventListener('click', () => moveBy(1));
-        if (clipPrevBtn) clipPrevBtn.addEventListener('click', () => moveBy(-1));
+        if (clipNextBtn) clipNextBtn.addEventListener('click', () => stepClip(1));
+        if (clipPrevBtn) clipPrevBtn.addEventListener('click', () => stepClip(-1));
 
-        window.addEventListener('resize', () => setPosition(false));
-        setPosition(false);
+        window.addEventListener('resize', () => applyClipPosition(false));
+        applyClipPosition(false);
       }
     }
   } catch (err) {
@@ -613,7 +613,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================================================
-  // 5. SPUTNIK RECORDS: СВЕТЯЩАЯСЯ ТОЧКА + ХВОСТ ПО НЕЗАМКНУТОЙ ОРБИТЕ
+  // 5. SPUTNIK RECORDS: СВЕТЯЩАЯСЯ ТОЧКА + ХВОСТ БЕЗ ЗАЛОМА НА ДУГЕ
   // =========================================================================
   try {
     const orbitBackGroup = document.getElementById('orbitBackGroup');
@@ -629,7 +629,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const ry = 24;
 
       const tailCount = 12;
-      const tailStep = 0.036;
+      const tailStep = 0.034;
       const tailSegments = Array.from({ length: tailCount }, () => {
         const line = document.createElementNS(svgNS, 'line');
         line.setAttribute('stroke', '#ffffff');
@@ -649,13 +649,10 @@ document.addEventListener('DOMContentLoaded', () => {
       let dotInFront = true;
       let angle = 1.9;
 
-      function getOrbitFade(theta) {
-        const norm = ((theta % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-        if (norm > 2.65 && norm < 4.35) {
-          const dist = Math.min(norm - 2.65, 4.35 - norm);
-          return Math.max(0, 1 - dist * 2.4);
-        }
-        return 1;
+      // Плавный профиль по всей окружности без резких обрывов и заломов
+      function getSmoothArcFactor(theta) {
+        const depth = (Math.sin(theta) + 1) * 0.5;
+        return 0.65 + 0.35 * depth;
       }
 
       function animateGlowingDot() {
@@ -664,7 +661,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const x = cx + rx * Math.cos(angle);
         const y = cy + ry * Math.sin(angle);
         const sinA = Math.sin(angle);
-        const headFade = getOrbitFade(angle);
+        const headSmooth = getSmoothArcFactor(angle);
 
         tailSegments.forEach((seg, i) => {
           const a1 = angle + i * tailStep;
@@ -684,10 +681,10 @@ document.addEventListener('DOMContentLoaded', () => {
           const y2 = cy + ry * Math.sin(a2);
 
           const t = 1 - i / tailCount;
-          const depthFactor = 0.45 + 0.55 * ((sinMid + 1) / 2);
-          const segFade = getOrbitFade(midA);
-          const strokeW = (0.7 + 4.2 * t * t) * (0.75 + 0.3 * depthFactor);
-          const segOpacity = (t * t * 0.82) * depthFactor * segFade;
+          const smoothT = t * t;
+          const arcFactor = getSmoothArcFactor(midA);
+          const strokeW = Math.max(0.8, (0.8 + 3.8 * smoothT) * (0.85 + 0.15 * arcFactor));
+          const segOpacity = smoothT * 0.82 * arcFactor;
 
           seg.el.setAttribute('x1', x1.toFixed(2));
           seg.el.setAttribute('y1', y1.toFixed(2));
@@ -704,9 +701,8 @@ document.addEventListener('DOMContentLoaded', () => {
           dotInFront = isInFront;
         }
 
-        const depth = (sinA + 1) / 2;
-        const scale = 0.74 + 0.4 * depth;
-        const opacity = (0.58 + 0.42 * depth) * headFade;
+        const scale = 0.82 + 0.28 * ((sinA + 1) * 0.5);
+        const opacity = 0.75 + 0.25 * headSmooth;
 
         dotGroup.setAttribute(
           'transform',
