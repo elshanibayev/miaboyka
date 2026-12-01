@@ -41,7 +41,7 @@ body {
 }
 
 .section.about {
-  padding-top: 16px;
+  padding-top: 24px;
 }
 
 .eyebrow {
@@ -84,7 +84,7 @@ body {
    ========================================================================= */
 .hero {
   position: relative;
-  min-height: 990px;
+  min-height: 850px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -107,6 +107,7 @@ body {
 .hero-bg {
   position: absolute;
   inset: 0;
+  transform: translateY(24px);
   background: repeating-linear-gradient(
     -34deg,
     rgba(255, 122, 48, 0.055) 0px,
@@ -123,6 +124,7 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
+  transform: translateY(24px);
   pointer-events: none;
   z-index: 0;
   opacity: 0.72;
@@ -159,7 +161,7 @@ body {
 .hero-stage {
   position: relative;
   max-width: 900px;
-  margin: -94px auto 0;
+  margin: -68px auto 0;
   z-index: 2;
 }
 
@@ -248,8 +250,8 @@ body {
   align-items: center;
   justify-content: center;
   gap: 18px;
-  padding: 0 24px 6px;
-  margin-top: 26px;
+  padding: 0 24px 12px;
+  margin-top: -86px;
   width: 100%;
 }
 
@@ -258,7 +260,7 @@ body {
   overflow: hidden;
   max-width: 1420px;
   width: 100%;
-  height: 322px;
+  height: 332px;
   display: flex;
   align-items: center;
   cursor: grab;
@@ -373,7 +375,7 @@ body {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   gap: 56px;
-  align-items: start;
+  align-items: center;
 }
 
 .about-text {
@@ -388,7 +390,6 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 56px;
 }
 
 .photo-stack {
@@ -1176,7 +1177,11 @@ body {
    ========================================================================= */
 @media (max-width: 1150px) {
   .hero {
-    min-height: 870px;
+    min-height: 810px;
+  }
+
+  .hero-stage {
+    margin-top: -48px;
   }
 
   .clip-item {
@@ -1196,15 +1201,11 @@ body {
   }
 
   .clips-carousel {
-    margin-top: 22px;
+    margin-top: -76px;
   }
 
   .clips-viewport {
-    height: 266px;
-  }
-
-  .about-stack-wrap {
-    padding-top: 44px;
+    height: 282px;
   }
 
   .tickets-grid {
@@ -1230,15 +1231,15 @@ body {
   }
 
   .section.about {
-    padding-top: 8px;
+    padding-top: 16px;
   }
 
   .hero {
-    min-height: 800px;
+    min-height: 740px;
   }
 
   .hero-stage {
-    margin-top: -68px;
+    margin-top: -44px;
   }
 
   .hero-artist-frame {
@@ -1251,23 +1252,19 @@ body {
   .point-contacts { right: 6%; top: 52%; }
 
   .clips-carousel {
-    margin-top: 24px;
-    padding: 0 14px 4px;
+    margin-top: -68px;
+    padding: 0 14px 8px;
     gap: 10px;
   }
 
   .about-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+    gap: 44px;
     text-align: center;
   }
 
   .about-text {
     margin-inline: auto;
-  }
-
-  .about-stack-wrap {
-    padding-top: 32px;
   }
 
   .contacts-stage {
@@ -1340,11 +1337,7 @@ body {
   }
 
   .clips-viewport {
-    height: 210px;
-  }
-
-  .about-stack-wrap {
-    padding-top: 24px;
+    height: 224px;
   }
 
   .tickets-grid {
@@ -1382,11 +1375,11 @@ body {
   }
 
   .section.about {
-    padding-top: 4px;
+    padding-top: 12px;
   }
 
   .hero {
-    min-height: 710px;
+    min-height: 650px;
   }
 
   .hero-content {
@@ -1394,11 +1387,11 @@ body {
   }
 
   .hero-stage {
-    margin-top: -50px;
+    margin-top: -32px;
   }
 
   .hero-artist-frame {
-    height: 330px;
+    height: 340px;
   }
 
   .point-tour { left: 4%; top: 42%; }
@@ -1406,8 +1399,8 @@ body {
   .point-contacts { right: 4%; top: 54%; }
 
   .clips-carousel {
-    margin-top: 24px;
-    padding: 0 10px 4px;
+    margin-top: -52px;
+    padding: 0 10px 6px;
     gap: 8px;
   }
 
@@ -1434,11 +1427,7 @@ body {
   }
 
   .clips-viewport {
-    height: 184px;
-  }
-
-  .about-stack-wrap {
-    padding-top: 20px;
+    height: 198px;
   }
 
   .photo-stack {
