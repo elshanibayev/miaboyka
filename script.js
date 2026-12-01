@@ -86,155 +86,204 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (clipsTrack && clipsViewport) {
-      const originalItems = Array.from(clipsTrack.querySelectorAll('.clip-item'));
-      const realCount = originalItems.length;
-      const cloneCount = 3;
+      const baseItems = Array.from(clipsTrack.querySelectorAll('.clip-item'));
+      const realCount = baseItems.length;
 
-      let initialRealIdx = originalItems.findIndex((el) => el.classList.contains('active'));
-      if (initialRealIdx < 0) initialRealIdx = 1;
+      if (realCount > 0) {
+        let activeRealIdx = baseItems.findIndex((el) => el.classList.contains('active'));
+        if (activeRealIdx < 0) activeRealIdx = 1;
 
-      const prependClones = originalItems.slice(-cloneCount).map((node) => {
-        const clone = node.cloneNode(true);
-        clone.classList.remove('active');
-        return clone;
-      });
-      const appendClones = originalItems.slice(0, cloneCount).map((node) => {
-        const clone = node.cloneNode(true);
-        clone.classList.remove('active');
-        return clone;
-      });
-
-      prependClones.reverse().forEach((clone) => clipsTrack.prepend(clone));
-      appendClones.forEach((clone) => clipsTrack.append(clone));
-
-      const allClips = Array.from(clipsTrack.querySelectorAll('.clip-item'));
-      let currentIdx = cloneCount + initialRealIdx;
-      let currentTranslate = 0;
-      let normalizeTimer = null;
-
-      function getClipMetrics() {
-        const w = window.innerWidth;
-        if (w <= 520) return { side: 200, active: 266, gap: 22 };
-        if (w <= 768) return { side: 230, active: 310, gap: 22 };
-        if (w <= 1150) return { side: 300, active: 440, gap: 22 };
-        return { side: 380, active: 540, gap: 22 };
-      }
-
-      function applyClipPosition(animate = true) {
-        if (!animate) clipsTrack.classList.add('no-transition');
-        else clipsTrack.classList.remove('no-transition');
-
-        allClips.forEach((el, i) => el.classList.toggle('active', i === currentIdx));
-
-        const { side, active, gap } = getClipMetrics();
-        const viewportW = clipsViewport.clientWidth;
-        const activeCenter = currentIdx * (side + gap) + active / 2;
-        currentTranslate = viewportW / 2 - activeCenter;
-
-        clipsTrack.style.transform = `translate3d(${currentTranslate.toFixed(1)}px, 0, 0)`;
-
-        if (!animate) {
-          void clipsTrack.offsetHeight;
-          clipsTrack.classList.remove('no-transition');
-        }
-      }
-
-      function normalizeInfiniteIndex() {
-        if (currentIdx < cloneCount) {
-          currentIdx += realCount;
-          applyClipPosition(false);
-        } else if (currentIdx >= cloneCount + realCount) {
-          currentIdx -= realCount;
-          applyClipPosition(false);
-        }
-      }
-
-      function goToClip(nextIdx) {
-        clearTimeout(normalizeTimer);
-        currentIdx = nextIdx;
-        applyClipPosition(true);
-        normalizeTimer = setTimeout(normalizeInfiniteIndex, 430);
-      }
-
-      let isClipDragging = false;
-      let clipStartX = 0;
-      let clipDragDelta = 0;
-      let clipMoved = false;
-
-      function startClipDrag(clientX) {
-        clearTimeout(normalizeTimer);
-        normalizeInfiniteIndex();
-        isClipDragging = true;
-        clipStartX = clientX;
-        clipDragDelta = 0;
-        clipMoved = false;
-        clipsViewport.classList.add('dragging');
-      }
-
-      function moveClipDrag(clientX) {
-        if (!isClipDragging) return;
-        clipDragDelta = clientX - clipStartX;
-        if (Math.abs(clipDragDelta) > 6) clipMoved = true;
-        clipsTrack.style.transform = `translate3d(${(currentTranslate + clipDragDelta).toFixed(1)}px, 0, 0)`;
-      }
-
-      function endClipDrag() {
-        if (!isClipDragging) return;
-        isClipDragging = false;
-        clipsViewport.classList.remove('dragging');
-
-        if (Math.abs(clipDragDelta) > 45) {
-          const step = clipDragDelta < 0 ? 1 : -1;
-          goToClip(currentIdx + step);
-        } else {
-          applyClipPosition(true);
-        }
-      }
-
-      clipsViewport.addEventListener('mousedown', (e) => {
-        if (e.button !== 0) return;
-        e.preventDefault();
-        startClipDrag(e.clientX);
-      });
-      window.addEventListener('mousemove', (e) => moveClipDrag(e.clientX));
-      window.addEventListener('mouseup', endClipDrag);
-
-      clipsViewport.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 1) startClipDrag(e.touches[0].clientX);
-      }, { passive: true });
-      clipsViewport.addEventListener('touchmove', (e) => {
-        if (e.touches.length === 1) moveClipDrag(e.touches[0].clientX);
-      }, { passive: true });
-      clipsViewport.addEventListener('touchend', endClipDrag);
-
-      let wheelCooldown = false;
-      clipsViewport.addEventListener('wheel', (e) => {
-        const horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
-        if (Math.abs(horiz) > 10) {
-          e.preventDefault();
-          if (wheelCooldown) return;
-          wheelCooldown = true;
-          goToClip(currentIdx + (horiz > 0 ? 1 : -1));
-          setTimeout(() => { wheelCooldown = false; }, 340);
-        }
-      }, { passive: false });
-
-      allClips.forEach((item, idx) => {
-        item.addEventListener('click', () => {
-          if (clipMoved) return;
-          if (idx === currentIdx) {
-            openVideoModal(item.dataset.title || 'Клип', item.dataset.video || '');
-          } else {
-            goToClip(idx);
-          }
+        const leftClones = baseItems.map((el) => {
+          const clone = el.cloneNode(true);
+          clone.classList.remove('active');
+          return clone;
         });
-      });
+        const rightClones = baseItems.map((el) => {
+          const clone = el.cloneNode(true);
+          clone.classList.remove('active');
+          return clone;
+        });
 
-      if (clipNextBtn) clipNextBtn.addEventListener('click', () => goToClip(currentIdx + 1));
-      if (clipPrevBtn) clipPrevBtn.addEventListener('click', () => goToClip(currentIdx - 1));
+        clipsTrack.innerHTML = '';
+        leftClones.forEach((el) => clipsTrack.appendChild(el));
+        baseItems.forEach((el) => {
+          el.classList.remove('active');
+          clipsTrack.appendChild(el);
+        });
+        rightClones.forEach((el) => clipsTrack.appendChild(el));
 
-      window.addEventListener('resize', () => applyClipPosition(false));
-      applyClipPosition(false);
+        const slides = Array.from(clipsTrack.querySelectorAll('.clip-item'));
+        let index = realCount + activeRealIdx;
+        let translateX = 0;
+        let wrapTimer = null;
+
+        function getSizes() {
+          const w = window.innerWidth;
+          if (w <= 520) return { side: 200, active: 266, gap: 22 };
+          if (w <= 768) return { side: 230, active: 310, gap: 22 };
+          if (w <= 1150) return { side: 300, active: 440, gap: 22 };
+          return { side: 380, active: 540, gap: 22 };
+        }
+
+        function computeOffset(targetIndex) {
+          const { side, active, gap } = getSizes();
+          const centerX = targetIndex * (side + gap) + active / 2;
+          return clipsViewport.clientWidth / 2 - centerX;
+        }
+
+        function setPosition(withAnimation = true) {
+          if (!withAnimation) {
+            clipsTrack.classList.add('no-transition');
+          } else {
+            clipsTrack.classList.remove('no-transition');
+          }
+
+          slides.forEach((slide, i) => {
+            slide.classList.toggle('active', i === index);
+          });
+
+          translateX = computeOffset(index);
+          clipsTrack.style.transform = `translate3d(${translateX.toFixed(1)}px, 0, 0)`;
+
+          if (!withAnimation) {
+            void clipsTrack.offsetHeight;
+            clipsTrack.classList.remove('no-transition');
+          }
+        }
+
+        function wrapIfNeeded() {
+          if (index < realCount) {
+            index += realCount;
+            setPosition(false);
+          } else if (index >= realCount * 2) {
+            index -= realCount;
+            setPosition(false);
+          }
+        }
+
+        function scheduleWrap() {
+          clearTimeout(wrapTimer);
+          wrapTimer = setTimeout(wrapIfNeeded, 440);
+        }
+
+        function moveBy(delta) {
+          clearTimeout(wrapTimer);
+          index += delta;
+          setPosition(true);
+          scheduleWrap();
+        }
+
+        function moveTo(targetIndex) {
+          clearTimeout(wrapTimer);
+          index = targetIndex;
+          setPosition(true);
+          scheduleWrap();
+        }
+
+        function getNearestSlideIndex(currentOffset) {
+          const { side, active, gap } = getSizes();
+          const viewportMid = clipsViewport.clientWidth / 2;
+          let bestIndex = index;
+          let bestDistance = Infinity;
+          let leftEdge = 0;
+
+          for (let i = 0; i < slides.length; i++) {
+            const width = i === index ? active : side;
+            const slideMid = currentOffset + leftEdge + width / 2;
+            const distance = Math.abs(slideMid - viewportMid);
+            if (distance < bestDistance) {
+              bestDistance = distance;
+              bestIndex = i;
+            }
+            leftEdge += width + gap;
+          }
+
+          return bestIndex;
+        }
+
+        let dragging = false;
+        let dragStartX = 0;
+        let dragDeltaX = 0;
+        let dragMoved = false;
+
+        function onDragStart(clientX) {
+          clearTimeout(wrapTimer);
+          wrapIfNeeded();
+          dragging = true;
+          dragStartX = clientX;
+          dragDeltaX = 0;
+          dragMoved = false;
+          clipsViewport.classList.add('dragging');
+        }
+
+        function onDragMove(clientX) {
+          if (!dragging) return;
+          dragDeltaX = clientX - dragStartX;
+          if (Math.abs(dragDeltaX) > 6) dragMoved = true;
+          clipsTrack.style.transform = `translate3d(${(translateX + dragDeltaX).toFixed(1)}px, 0, 0)`;
+        }
+
+        function onDragEnd() {
+          if (!dragging) return;
+          dragging = false;
+          clipsViewport.classList.remove('dragging');
+
+          if (!dragMoved || Math.abs(dragDeltaX) < 6) {
+            setPosition(true);
+            return;
+          }
+
+          const nearest = getNearestSlideIndex(translateX + dragDeltaX);
+          moveTo(nearest);
+        }
+
+        clipsViewport.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          onDragStart(e.clientX);
+        });
+        window.addEventListener('mousemove', (e) => onDragMove(e.clientX));
+        window.addEventListener('mouseup', onDragEnd);
+
+        clipsViewport.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) onDragStart(e.touches[0].clientX);
+        }, { passive: true });
+        clipsViewport.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 1) onDragMove(e.touches[0].clientX);
+        }, { passive: true });
+        clipsViewport.addEventListener('touchend', onDragEnd);
+
+        let wheelStepLock = false;
+        clipsViewport.addEventListener('wheel', (e) => {
+          const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+          if (Math.abs(delta) > 8) {
+            e.preventDefault();
+            if (wheelStepLock) return;
+            wheelStepLock = true;
+            moveBy(delta > 0 ? 1 : -1);
+            setTimeout(() => {
+              wheelStepLock = false;
+            }, 140);
+          }
+        }, { passive: false });
+
+        slides.forEach((slide, i) => {
+          slide.addEventListener('click', () => {
+            if (dragMoved) return;
+            if (i === index) {
+              openVideoModal(slide.dataset.title || 'Клип', slide.dataset.video || '');
+            } else {
+              moveTo(i);
+            }
+          });
+        });
+
+        if (clipNextBtn) clipNextBtn.addEventListener('click', () => moveBy(1));
+        if (clipPrevBtn) clipPrevBtn.addEventListener('click', () => moveBy(-1));
+
+        window.addEventListener('resize', () => setPosition(false));
+        setPosition(false);
+      }
     }
   } catch (err) {
     console.error('Ошибка карусели клипов:', err);
@@ -354,16 +403,22 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================================================
-  // 3. ГАСТРОЛЬНЫЙ ГРАФИК (6 БИЛЕТОВ С КРУГЛЫМИ ТОЧКАМИ, БЕЗ КАРТЫ)
+  // 3. ГАСТРОЛЬНЫЙ ГРАФИК (12 БИЛЕТОВ, БЕЗ ЦЕНЫ)
   // =========================================================================
   try {
     const tourCities = [
-      { city: 'МОСКВА', date: '05.02.2027', price: '1000 ₽', ticketUrl: '#' },
-      { city: 'САНКТ-ПЕТЕРБУРГ', date: '19.03.2027', price: '1000 ₽', ticketUrl: '#' },
-      { city: 'НИЖНИЙ НОВГОРОД', date: '01.11.2026', price: '1000 ₽', ticketUrl: '#' },
-      { city: 'СТЕРЛИТАМАК', date: '02.11.2026', price: '1000 ₽', ticketUrl: '#' },
-      { city: 'УФА', date: '03.11.2026', price: '1000 ₽', ticketUrl: '#' },
-      { city: 'ОРЕНБУРГ', date: '04.11.2026', price: '1000 ₽', ticketUrl: '#' },
+      { city: 'БАКУ', date: '06/02/2027', ticketUrl: 'https://iticket.az/ru/events/concerts/mia-boyka-' },
+      { city: 'ГРОДНО', date: '20/02/2027', ticketUrl: 'https://ticketpro.by/ru/event/mia-boyka-20-oktyabrya-2026' },
+      { city: 'ЯРОСЛАВЛЬ', date: '22/02/2027', ticketUrl: 'https://art-concert.intickets.ru/seance/77161030/' },
+      { city: 'КОЛОМНА', date: '26/02/2027', ticketUrl: 'https://iframeab-pre8440.intickets.ru/seance/76926072/' },
+      { city: 'ЛЮБЕРЦЫ', date: '27/02/2027', ticketUrl: 'https://iframeab-pre2651.intickets.ru/seance/76970782/' },
+      { city: 'ТУЛА', date: '03/03/2027', ticketUrl: 'https://moybiletik.intickets.ru/seance/76956775/' },
+      { city: 'ВЛАДИВОСТОК', date: '15/03/2027', ticketUrl: 'https://ip-str.ru/event.html?id=mia-boyka-vladivostok-20270315' },
+      { city: 'ХАБАРОВСК', date: '16/03/2027', ticketUrl: 'https://ip-str.ru/event.html?id=mia-boyka-khabarovsk-20270316' },
+      { city: 'БЛАГОВЕЩЕНСК', date: '18/03/2027', ticketUrl: 'https://ip-str.ru/event.html?id=mia-boyka-blagoveshchensk-20270318' },
+      { city: 'ЧЕЛЯБИНСК', date: '07/04/2027', ticketUrl: 'https://artistika.show/event_item/%D0%BC%D0%B8%D0%B0-%D0%B1%D0%BE%D0%B8%D0%BA%D0%B0-%D1%87%D0%B5%D0%BB%D1%8F%D0%B1%D0%B8%D0%BD%D1%81%D0%BA-07-04/' },
+      { city: 'ТЮМЕНЬ', date: '08/04/2027', ticketUrl: 'https://artistika.show/event_item/%D0%BC%D0%B8%D0%B0-%D0%B1%D0%BE%D0%B8%D0%BA%D0%B0-%D1%82%D1%8E%D0%BC%D0%B5%D0%BD%D1%8C-08-04/' },
+      { city: 'ЕКАТЕРИНБУРГ', date: '09/04/2027', ticketUrl: 'https://artistika.show/event_item/%D0%BC%D0%B8%D0%B0-%D0%B1%D0%BE%D0%B8%D0%BA%D0%B0-%D0%B5%D0%BA%D0%B0%D1%82%D0%B5%D1%80%D0%B8%D0%BD%D0%B1%D1%83%D1%80%D0%B3-09-04/' },
     ];
 
     const ticketsGrid = document.getElementById('ticketsGrid');
@@ -373,8 +428,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="ticket-body">
             <h3>${item.city}</h3>
             <p class="ticket-date">${item.date}</p>
-            <div class="ticket-price">${item.price}</div>
-            <a href="${item.ticketUrl}" class="ticket-buy">Купить билет</a>
+            <a href="${item.ticketUrl}" target="_blank" rel="noopener" class="ticket-buy">Купить билет</a>
           </div>
           <div class="ticket-stub" aria-hidden="true"></div>
         </article>
