@@ -1348,7 +1348,7 @@ body {
   }
 
   .hero {
-    min-height: 500px;
+    min-height: 526px;
   }
 
   .hero-content {
@@ -1368,7 +1368,7 @@ body {
   .point-contacts { right: 4%; top: 54%; }
 
   .clips-carousel {
-    margin-top: -122px;
+    margin-top: -96px;
     padding: 0 10px 14px;
     gap: 8px;
   }
