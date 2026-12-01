@@ -663,8 +663,8 @@ document.addEventListener('DOMContentLoaded', () => {
     console.error('Ошибка блока треков:', err);
   }
 
-  // =========================================================================
-  // 5. SPUTNIK RECORDS: ВРАЩЕНИЕ ПРОТИВ ЧАСОВОЙ СТРЕЛКИ + ТОЧНЫЙ РАЗРЫВ КОЛЬЦА
+// =========================================================================
+  // 5. SPUTNIK RECORDS: ПРОТИВ ЧАСОВОЙ СТРЕЛКИ + ТОЧНОЕ ЗАТУХАНИЕ В РАЗРЫВЕ СЛЕВА
   // =========================================================================
   try {
     const orbitBackGroup = document.getElementById('orbitBackGroup');
@@ -673,24 +673,36 @@ document.addEventListener('DOMContentLoaded', () => {
     const tailFrontLayer = document.getElementById('tailFrontLayer');
 
     if (orbitBackGroup && orbitFrontGroup && tailBackLayer && tailFrontLayer) {
+      const glowBack = document.getElementById('dotGlowBack');
+      const glowFront = document.getElementById('dotGlowFront');
+      [glowBack, glowFront].forEach((f) => {
+        if (!f) return;
+        f.setAttribute('x', '-150%');
+        f.setAttribute('y', '-150%');
+        f.setAttribute('width', '400%');
+        f.setAttribute('height', '400%');
+      });
+
       const svgNS = 'http://www.w3.org/2000/svg';
       const cx = 190;
       const cy = 64;
       const rx = 150;
       const ry = 24;
 
-      // Разрыв кольца находится сверху-справа в диапазоне углов [gapStart..gapEnd] (в радианах [0..2*PI)):
-      // при движении ПРОТИВ часовой стрелки (угол уменьшается: 2*PI -> 0):
-      // точка входит в разрыв со стороны `gapEnd` и выходит из разрыва со стороны `gapStart`.
-      const gapStart = 4.65; // левый край разрыва кольца (где линия кольца снова появляется при движении против часовой)
-      const gapEnd = 5.45;   // правый край разрыва кольца (где линия кольца обрывается при движении против часовой)
-      const edgeFeather = 0.08; // узкий плавный переход ровно на границе кольца
+      // Разрыв кольца находится СЛЕВА (в радианах: PI = 3.14 — строго слева).
+      // При вращении ПРОТИВ часовой стрелки (угол уменьшается):
+      // - на gapEnd (верх-лево) кольцо обрывается -> светлячок гаснет;
+      // - внутри [gapStart..gapEnd] кольца нет -> светлячок полностью невидим;
+      // - на gapStart (низ-лево) кольцо начинается -> светлячок сразу загорается.
+      const gapStart = 2.62;
+      const gapEnd = 4.32;
+      const fadeSpan = 0.20;
 
-      const cycleDurationMs = 4500;
+      const cycleDurationMs = 4400;
       const cycleStart = performance.now();
 
       const tailCount = 14;
-      const tailAngleStep = 0.038;
+      const tailAngleStep = 0.036;
       const tailSegments = Array.from({ length: tailCount }, () => {
         const line = document.createElementNS(svgNS, 'line');
         line.setAttribute('stroke', '#ffffff');
@@ -701,8 +713,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const dotGroup = document.createElementNS(svgNS, 'g');
       dotGroup.innerHTML = `
-        <circle cx="0" cy="0" r="8.6" fill="rgba(255,255,255,0.3)" />
-        <circle cx="0" cy="0" r="5" fill="#ffffff" />
+        <circle cx="0" cy="0" r="8.4" fill="rgba(255,255,255,0.28)" />
+        <circle cx="0" cy="0" r="4.8" fill="#ffffff" />
       `;
       dotGroup.setAttribute('filter', 'url(#dotGlowFront)');
       orbitFrontGroup.appendChild(dotGroup);
@@ -714,33 +726,33 @@ document.addEventListener('DOMContentLoaded', () => {
         return ((a % twoPi) + twoPi) % twoPi;
       }
 
-      // Возвращает 0 строго внутри разрыва [gapStart..gapEnd] и 1 на остальном кольце.
       function getRingGlowFactor(theta) {
         const a = normalizeAngle(theta);
-        const start = normalizeAngle(gapStart);
-        const end = normalizeAngle(gapEnd);
 
-        const inGap = start <= end ? (a >= start && a <= end) : (a >= start || a <= end);
-        if (inGap) return 0;
+        // Внутри разрыва слева — полностью погашен
+        if (a >= gapStart && a <= gapEnd) return 0;
 
-        // Расстояние до ближайшего края разрыва при движении против часовой стрелки
-        const distFromGapEnd = normalizeAngle(end - a);     // сколько прошли после входа в кольцо с конца разрыва
-        const distToGapStart = normalizeAngle(a - start);   // сколько осталось до входа в разрыв с начала разрыва
+        // Плавное затухание прямо перед обрывом (подходим к gapEnd сверху)
+        if (a > gapEnd && a < gapEnd + fadeSpan) {
+          const k = (a - gapEnd) / fadeSpan;
+          return k * k * (3 - 2 * k);
+        }
 
-        const minDist = Math.min(distFromGapEnd, distToGapStart);
-        if (minDist >= edgeFeather) return 1;
+        // Плавное загорание сразу при выходе на нижнюю дугу (после gapStart)
+        if (a < gapStart && a > gapStart - fadeSpan) {
+          const k = (gapStart - a) / fadeSpan;
+          return k * k * (3 - 2 * k);
+        }
 
-        const k = Math.max(0, minDist / edgeFeather);
-        return k * k * (3 - 2 * k);
+        return 1;
       }
 
       function animateGlowingDot(now) {
         const elapsed = (now - cycleStart) % cycleDurationMs;
         const progress = elapsed / cycleDurationMs;
 
-        // Вращение ПРОТИВ часовой стрелки: старт сразу после gapStart и движение в сторону уменьшения угла
-        const startAngle = normalizeAngle(gapStart - edgeFeather);
-        const angle = normalizeAngle(startAngle - progress * Math.PI * 2);
+        // Угол уменьшается -> вращение ПРОТИВ часовой стрелки
+        const angle = normalizeAngle(gapStart - progress * Math.PI * 2);
 
         const x = cx + rx * Math.cos(angle);
         const y = cy + ry * Math.sin(angle);
@@ -748,7 +760,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const glowFactor = getRingGlowFactor(angle);
 
         tailSegments.forEach((seg, i) => {
-          // Хвост тянется позади точки по направлению движения против часовой стрелки (+tailAngleStep)
+          // Хвост тянется позади точки (+tailAngleStep, т.к. точка идёт в минус)
           const a1 = normalizeAngle(angle + i * tailAngleStep);
           const a2 = normalizeAngle(angle + (i + 1) * tailAngleStep);
           const midA = normalizeAngle(angle + (i + 0.5) * tailAngleStep);
@@ -804,7 +816,7 @@ document.addEventListener('DOMContentLoaded', () => {
   } catch (err) {
     console.error('Ошибка анимации SPUTNIK:', err);
   }
-
+  
   // =========================================================================
   // 6. 7 ОФИЦИАЛЬНЫХ ССЫЛОК СОЦСЕТЕЙ И ПЛОЩАДОК MIA BOYKA В КОНТАКТАХ
   // =========================================================================
