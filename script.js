@@ -1,6 +1,31 @@
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
 
+  function resetStickyInteractiveStates() {
+    document.querySelectorAll('.ticket.is-touched').forEach((el) => {
+      el.classList.remove('is-touched');
+    });
+
+    const activeEl = document.activeElement;
+    if (
+      activeEl &&
+      (activeEl.classList.contains('ticket') ||
+        activeEl.classList.contains('ticket-buy') ||
+        activeEl.classList.contains('platform-btn') ||
+        activeEl.closest('.ticket'))
+    ) {
+      activeEl.blur();
+    }
+  }
+
+  window.addEventListener('pageshow', resetStickyInteractiveStates);
+  window.addEventListener('focus', resetStickyInteractiveStates);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      resetStickyInteractiveStates();
+    }
+  });
+
   // =========================================================================
   // 1. БЕСКОНЕЧНАЯ КАРУСЕЛЬ КЛИПОВ + МОДАЛКА ВИДЕО (YOUTUBE / MP4)
   // =========================================================================
@@ -415,7 +440,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================================================
-  // 3. ГАСТРОЛЬНЫЙ ГРАФИК (12 БИЛЕТОВ, БЕЗ ЦЕНЫ)
+  // 3. ГАСТРОЛЬНЫЙ ГРАФИК (12 БИЛЕТОВ, БЕЗ ЦЕНЫ + ПОДСВЕТКА ПРИ КАСАНИИ)
   // =========================================================================
   try {
     const tourCities = [
@@ -445,6 +470,32 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="ticket-stub" aria-hidden="true"></div>
         </article>
       `).join('');
+
+      ticketsGrid.querySelectorAll('.ticket').forEach((ticket) => {
+        const clearTouch = () => {
+          ticket.classList.remove('is-touched');
+          if (document.activeElement && ticket.contains(document.activeElement)) {
+            document.activeElement.blur();
+          }
+        };
+
+        ticket.addEventListener('touchstart', () => {
+          ticketsGrid.querySelectorAll('.ticket.is-touched').forEach((other) => {
+            if (other !== ticket) other.classList.remove('is-touched');
+          });
+          ticket.classList.add('is-touched');
+        }, { passive: true });
+
+        ticket.addEventListener('touchend', clearTouch);
+        ticket.addEventListener('touchcancel', clearTouch);
+
+        const buyLink = ticket.querySelector('.ticket-buy');
+        if (buyLink) {
+          buyLink.addEventListener('click', () => {
+            setTimeout(clearTouch, 60);
+          });
+        }
+      });
     }
   } catch (err) {
     console.error('Ошибка блока гастролей:', err);
@@ -607,25 +658,13 @@ document.addEventListener('DOMContentLoaded', () => {
           btn.blur();
         });
       });
-
-      window.addEventListener('focus', () => {
-        if (document.activeElement && document.activeElement.classList.contains('platform-btn')) {
-          document.activeElement.blur();
-        }
-      });
-
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && document.activeElement && document.activeElement.classList.contains('platform-btn')) {
-          document.activeElement.blur();
-        }
-      });
     }
   } catch (err) {
     console.error('Ошибка блока треков:', err);
   }
 
   // =========================================================================
-  // 5. SPUTNIK RECORDS: СВЕТЯЩАЯСЯ ТОЧКА + ХВОСТ БЕЗ ЗАЛОМА НА ДУГЕ
+  // 5. SPUTNIK RECORDS: СВЕТЯЩАЯСЯ ТОЧКА В ПРЕДЕЛАХ КОЛЬЦА С ПЛАВНЫМ ЦИКЛОМ
   // =========================================================================
   try {
     const orbitBackGroup = document.getElementById('orbitBackGroup');
@@ -640,8 +679,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const rx = 150;
       const ry = 24;
 
+      // Цикл по дуге кольца: от начала (0) до конца (1) и плавный сброс в начало
+      const cycleDurationMs = 4600;
+      const cycleStart = performance.now();
+
       const tailCount = 12;
-      const tailStep = 0.034;
+      const tailSpan = 0.14;
       const tailSegments = Array.from({ length: tailCount }, () => {
         const line = document.createElementNS(svgNS, 'line');
         line.setAttribute('stroke', '#ffffff');
@@ -659,27 +702,49 @@ document.addEventListener('DOMContentLoaded', () => {
       orbitFrontGroup.appendChild(dotGroup);
 
       let dotInFront = true;
-      let angle = 1.9;
 
-      function getSmoothArcFactor(theta) {
-        const depth = (Math.sin(theta) + 1) * 0.5;
-        return 0.65 + 0.35 * depth;
+      // Преобразует прогресс по кольцу [0..1] в угол на эллипсе (внутри границ кольца)
+      function progressToAngle(p) {
+        const clamped = Math.max(0, Math.min(1, p));
+        // Старт справа-снизу (~0.45 rad) и проход по кольцу на один полный оборот в пределах кольца
+        return 0.45 - clamped * (Math.PI * 1.92);
       }
 
-      function animateGlowingDot() {
-        angle -= 0.017;
+      // Плавное проявление в начале кольца и плавное затухание в конце
+      function getLoopEnvelope(p) {
+        if (p < 0) return 0;
+        if (p > 1) return 0;
+        const fadeIn = Math.min(1, p / 0.14);
+        const fadeOut = Math.min(1, (1 - p) / 0.16);
+        return fadeIn * fadeIn * fadeOut * fadeOut;
+      }
 
+      function animateGlowingDot(now) {
+        const elapsed = (now - cycleStart) % cycleDurationMs;
+        const p = elapsed / cycleDurationMs;
+
+        const angle = progressToAngle(p);
         const x = cx + rx * Math.cos(angle);
         const y = cy + ry * Math.sin(angle);
         const sinA = Math.sin(angle);
-        const headSmooth = getSmoothArcFactor(angle);
+        const env = getLoopEnvelope(p);
 
         tailSegments.forEach((seg, i) => {
-          const a1 = angle + i * tailStep;
-          const a2 = angle + (i + 1) * tailStep;
+          const frac = i / (tailCount - 1);
+          const p1 = p - frac * tailSpan;
+          const p2 = p - Math.min(1, (i + 1) / (tailCount - 1)) * tailSpan;
+          const midP = (p1 + p2) * 0.5;
+
+          const segEnv = getLoopEnvelope(midP);
+          if (segEnv <= 0.005 || midP < 0) {
+            seg.el.setAttribute('opacity', '0');
+            return;
+          }
+
+          const a1 = progressToAngle(Math.max(0, p1));
+          const a2 = progressToAngle(Math.max(0, p2));
           const midA = (a1 + a2) * 0.5;
-          const sinMid = Math.sin(midA);
-          const segInFront = sinMid >= 0;
+          const segInFront = Math.sin(midA) >= 0;
 
           if (segInFront !== seg.inFront) {
             (segInFront ? tailFrontLayer : tailBackLayer).appendChild(seg.el);
@@ -691,11 +756,9 @@ document.addEventListener('DOMContentLoaded', () => {
           const x2 = cx + rx * Math.cos(a2);
           const y2 = cy + ry * Math.sin(a2);
 
-          const t = 1 - i / tailCount;
-          const smoothT = t * t;
-          const arcFactor = getSmoothArcFactor(midA);
-          const strokeW = Math.max(0.8, (0.8 + 3.8 * smoothT) * (0.85 + 0.15 * arcFactor));
-          const segOpacity = smoothT * 0.82 * arcFactor;
+          const trailStrength = 1 - frac;
+          const strokeW = Math.max(0.8, 0.8 + 3.6 * trailStrength * trailStrength);
+          const segOpacity = trailStrength * trailStrength * 0.85 * segEnv;
 
           seg.el.setAttribute('x1', x1.toFixed(2));
           seg.el.setAttribute('y1', y1.toFixed(2));
@@ -712,19 +775,17 @@ document.addEventListener('DOMContentLoaded', () => {
           dotInFront = isInFront;
         }
 
-        const scale = 0.82 + 0.28 * ((sinA + 1) * 0.5);
-        const opacity = 0.75 + 0.25 * headSmooth;
-
+        const scale = 0.78 + 0.28 * ((sinA + 1) * 0.5);
         dotGroup.setAttribute(
           'transform',
           `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${scale.toFixed(3)})`
         );
-        dotGroup.setAttribute('opacity', opacity.toFixed(2));
+        dotGroup.setAttribute('opacity', env.toFixed(3));
 
         requestAnimationFrame(animateGlowingDot);
       }
 
-      animateGlowingDot();
+      requestAnimationFrame(animateGlowingDot);
     }
   } catch (err) {
     console.error('Ошибка анимации SPUTNIK:', err);
