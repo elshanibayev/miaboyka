@@ -1201,7 +1201,7 @@ body {
   }
 
   .hero {
-    min-height: 690px;
+    min-height: 660px;
   }
 
   .hero-stage {
@@ -1218,7 +1218,7 @@ body {
   .point-contacts { right: 6%; top: 52%; }
 
   .clips-carousel {
-    margin-top: -116px;
+    margin-top: -136px;
     padding: 0 14px 20px;
     gap: 10px;
   }
@@ -1285,7 +1285,7 @@ body {
 
 @media (max-width: 768px) {
   .hero {
-    min-height: 610px;
+    min-height: 580px;
   }
 
   .clip-item {
@@ -1309,7 +1309,7 @@ body {
   }
 
   .clips-carousel {
-    margin-top: -102px;
+    margin-top: -126px;
     padding-bottom: 18px;
   }
 
@@ -1348,7 +1348,7 @@ body {
   }
 
   .hero {
-    min-height: 530px;
+    min-height: 500px;
   }
 
   .hero-content {
@@ -1368,7 +1368,7 @@ body {
   .point-contacts { right: 4%; top: 54%; }
 
   .clips-carousel {
-    margin-top: -96px;
+    margin-top: -122px;
     padding: 0 10px 14px;
     gap: 8px;
   }
