@@ -50,16 +50,15 @@ body {
 
 .sec-title {
   font-family: 'Oswald', sans-serif;
-  font-size: clamp(34px, 4.4vw, 52px);
+  font-size: clamp(36px, 4.4vw, 52px);
   font-weight: 700;
   line-height: 1.05;
   text-transform: uppercase;
-  overflow-wrap: break-word;
 }
 
 .sec-sub {
   color: #bcbcbc;
-  font-size: clamp(15px, 1.5vw, 18px);
+  font-size: 18px;
   margin-top: 8px;
 }
 
@@ -130,12 +129,11 @@ body {
   z-index: 2;
   text-align: center;
   padding-top: 28px;
-  padding-inline: 16px;
 }
 
 .hero-kicker {
   color: #d77e49;
-  font-size: clamp(11px, 1.4vw, 16px);
+  font-size: clamp(12px, 1.4vw, 16px);
   letter-spacing: 0.45em;
   margin-bottom: 4px;
   position: relative;
@@ -144,7 +142,7 @@ body {
 
 .hero-title {
   font-family: 'Oswald', sans-serif;
-  font-size: clamp(56px, 13.5vw, 184px);
+  font-size: clamp(68px, 13.5vw, 184px);
   line-height: 0.88;
   background: linear-gradient(180deg, #ffffff 28%, #989898 100%);
   -webkit-background-clip: text;
@@ -256,7 +254,6 @@ body {
   overflow: hidden;
   max-width: 1420px;
   width: 100%;
-  min-width: 0;
   height: 360px;
   display: flex;
   align-items: center;
@@ -373,10 +370,6 @@ body {
   align-items: center;
 }
 
-.about-grid > div {
-  min-width: 0;
-}
-
 .about-text {
   margin-top: 18px;
   color: #cccccc;
@@ -475,7 +468,7 @@ body {
 }
 
 /* =========================================================================
-   2. ГАСТРОЛЬНЫЙ ГРАФИК — БИЛЕТЫ С ЧЁТКОЙ ПЕРФОРАЦИЕЙ И НАДРЕЗАМИ
+   2. ГАСТРОЛЬНЫЙ ГРАФИК — БИЛЕТЫ С КРУГЛЫМИ ТОЧКАМИ
    ========================================================================= */
 .tickets-grid {
   margin-top: 30px;
@@ -488,11 +481,10 @@ body {
 .ticket {
   --stub-w: 44px;
   --notch-r: 9px;
-  --perf-dot-r: 2.6px;
-  --perf-step: 12px;
+  --dot-r: 2.5px;
+  --dot-step: 12px;
   position: relative;
   display: flex;
-  align-items: stretch;
   min-width: 0;
   background: #222222;
   color: #ffffff;
@@ -547,14 +539,10 @@ body {
   position: absolute;
   top: calc(var(--notch-r) + 8px);
   bottom: calc(var(--notch-r) + 8px);
-  right: calc(var(--perf-dot-r) * -1);
-  width: calc(var(--perf-dot-r) * 2);
-  background-image: radial-gradient(
-    circle,
-    var(--bg) var(--perf-dot-r),
-    transparent calc(var(--perf-dot-r) + 0.6px)
-  );
-  background-size: calc(var(--perf-dot-r) * 2) var(--perf-step);
+  right: calc(var(--dot-r) * -1);
+  width: calc(var(--dot-r) * 2);
+  background-image: radial-gradient(circle, var(--bg) var(--dot-r), transparent calc(var(--dot-r) + 0.5px));
+  background-size: calc(var(--dot-r) * 2) var(--dot-step);
   background-repeat: repeat-y;
   background-position: center top;
   pointer-events: none;
@@ -564,19 +552,17 @@ body {
 .ticket h3 {
   font-family: 'Oswald', sans-serif;
   font-size: clamp(22px, 2.2vw, 28px);
-  line-height: 1.12;
-  letter-spacing: 0.01em;
-  overflow-wrap: break-word;
+  line-height: 1.1;
 }
 
 .ticket-date {
   font-size: 13px;
   color: var(--muted);
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .ticket-price {
-  margin-top: 14px;
+  margin-top: 16px;
   text-align: left;
   font-size: 16px;
   font-weight: 600;
@@ -584,8 +570,8 @@ body {
 
 .ticket-buy {
   display: block;
-  margin-top: 16px;
-  padding: 11px 14px;
+  margin-top: 14px;
+  padding: 11px;
   text-align: center;
   background: var(--gold);
   color: #ffffff;
@@ -593,9 +579,6 @@ body {
   border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   transition: background 0.2s ease;
 }
 
@@ -606,7 +589,6 @@ body {
 .ticket-stub {
   width: var(--stub-w);
   flex: 0 0 var(--stub-w);
-  position: relative;
 }
 
 /* =========================================================================
@@ -815,7 +797,6 @@ body {
   position: relative;
   z-index: 4;
   width: 100%;
-  min-width: 0;
   display: flex;
   justify-content: space-between;
   gap: 32px;
@@ -824,7 +805,6 @@ body {
 .contacts-col-left {
   width: 390px;
   max-width: 100%;
-  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -834,7 +814,6 @@ body {
 .contacts-col-right {
   width: 500px;
   max-width: 100%;
-  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -854,7 +833,6 @@ body {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  max-width: 100%;
 }
 
 .contact-label {
@@ -865,13 +843,13 @@ body {
 
 .contact-phone-big {
   font-family: 'Oswald', sans-serif;
-  font-size: clamp(28px, 3.6vw, 50px);
+  font-size: clamp(34px, 3.6vw, 50px);
   font-weight: 700;
   line-height: 1.02;
   letter-spacing: 0.01em;
   color: #ffffff;
   text-decoration: none;
-  max-width: 100%;
+  white-space: nowrap;
   transition: color 0.2s ease;
 }
 
@@ -882,7 +860,6 @@ body {
 .contact-person-row {
   margin-top: 12px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
 }
@@ -908,7 +885,6 @@ body {
   display: grid;
   place-items: center;
   text-decoration: none;
-  flex-shrink: 0;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
               background 0.22s ease,
               color 0.22s ease;
@@ -953,7 +929,7 @@ body {
   transform-origin: center;
   z-index: 2;
   font-family: 'Montserrat', 'Inter', sans-serif;
-  font-size: clamp(26px, 3vw, 37px);
+  font-size: 37px;
   font-weight: 500;
   letter-spacing: 0.08em;
   color: #ffffff;
@@ -974,7 +950,7 @@ body {
   transform-origin: right center;
   z-index: 4;
   font-family: 'Montserrat', 'Inter', sans-serif;
-  font-size: clamp(10px, 1.1vw, 13px);
+  font-size: 13px;
   font-weight: 400;
   letter-spacing: 0.14em;
   color: rgba(255, 255, 255, 0.94);
@@ -986,7 +962,7 @@ body {
    ========================================================================= */
 .modern-socials {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: flex-end;
   gap: clamp(6px, 0.8vw, 11px);
@@ -996,7 +972,7 @@ body {
 .modern-social-btn {
   width: clamp(42px, 4.3vw, 60px);
   height: clamp(42px, 4.3vw, 60px);
-  flex: 0 0 clamp(42px, 4.3vw, 60px);
+  flex: 0 1 60px;
   border-radius: clamp(10px, 1.1vw, 15px);
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -1026,7 +1002,6 @@ body {
   position: relative;
   z-index: 4;
   max-width: 1380px;
-  width: 100%;
   margin: 0 auto;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   padding: 18px 40px;
@@ -1190,7 +1165,7 @@ body {
 }
 
 /* =========================================================================
-   АДАПТИВНОСТЬ (РАЗДЕЛЬНЫЙ ЭКРАН ПК, ПЛАНШЕТЫ И ТЕЛЕФОНЫ)
+   АДАПТИВНОСТЬ (ПК, ПЛАНШЕТЫ И ТЕЛЕФОНЫ)
    ========================================================================= */
 @media (max-width: 1150px) {
   .clip-item {
@@ -1310,12 +1285,9 @@ body {
     align-items: center;
   }
 
-  .contact-person-row {
-    justify-content: center;
-  }
-
   .modern-socials {
     justify-content: center;
+    flex-wrap: wrap;
   }
 
   .footer-bar {
@@ -1346,18 +1318,6 @@ body {
 
   .tickets-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-  }
-
-  .ticket {
-    --stub-w: 36px;
-    --notch-r: 8px;
-    --perf-dot-r: 2.3px;
-    --perf-step: 11px;
-  }
-
-  .ticket-body {
-    padding: 18px 18px 18px 18px;
   }
 
   .tracks-viewport {
@@ -1366,7 +1326,7 @@ body {
   }
 
   .track-card {
-    width: min(260px, 76vw);
+    width: 260px;
   }
 
   .nav-point {
@@ -1385,126 +1345,61 @@ body {
   }
 }
 
-/* Узкие экраны и разделённый экран (split screen) на ПК/планшетах/телефонах */
-@media (max-width: 640px) {
-  .hero {
-    min-height: auto;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-  }
-
-  .hero-stage {
-    margin-top: -12px;
-    padding-inline: 10px;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: start;
-    column-gap: 6px;
-    row-gap: 8px;
-  }
-
-  .hero-artist-frame {
-    grid-column: 1 / -1;
-    height: 250px;
-  }
-
-  .point-tour,
-  .point-tracks,
-  .point-contacts {
-    position: static;
-    flex-direction: column-reverse;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 5px;
-    text-align: center;
-    font-size: 11px;
-    line-height: 1.15;
-    padding: 2px;
-  }
-
-  .point-tour br {
-    display: none;
-  }
-
-  .point-tour i,
-  .point-tracks i,
-  .point-contacts i {
-    width: 18px;
-    height: 18px;
-  }
-
-  .point-tour i::after,
-  .point-tracks i::after,
-  .point-contacts i::after {
-    width: 6px;
-    height: 6px;
-  }
-
-  .clips-carousel {
-    margin-top: 10px;
-    padding: 0 12px 92px;
-    gap: 8px;
-  }
-}
-
 @media (max-width: 520px) {
   .container {
     padding: 0 18px;
   }
 
-  .section {
-    padding: 64px 0;
+  .hero {
+    min-height: 660px;
   }
 
   .hero-content {
-    padding-top: 16px;
+    padding-top: 20px;
+  }
+
+  .hero-stage {
+    margin-top: -50px;
   }
 
   .hero-artist-frame {
-    height: 235px;
+    height: 340px;
   }
 
+  .point-tour { left: 4%; top: 42%; }
+  .point-tracks { right: 6%; top: 24%; }
+  .point-contacts { right: 4%; top: 54%; }
+
   .clips-carousel {
-    padding: 0 10px 92px;
-    gap: 6px;
+    margin-top: -42px;
+    padding: 0 10px 84px;
+    gap: 8px;
   }
 
   .circle-arrow {
-    width: 30px;
-    height: 30px;
-    font-size: 17px;
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
   }
 
   .clip-item {
-    flex-basis: 176px;
+    flex-basis: 200px;
   }
 
   .clip-item img {
-    height: 112px;
+    height: 126px;
   }
 
   .clip-item.active {
-    flex-basis: 232px;
+    flex-basis: 266px;
   }
 
   .clip-item.active img {
-    height: 148px;
+    height: 168px;
   }
 
   .clips-viewport {
-    height: 204px;
-  }
-
-  .ticket {
-    --stub-w: 30px;
-    --notch-r: 7px;
-    --perf-dot-r: 2.1px;
-    --perf-step: 10px;
-  }
-
-  .ticket-body {
-    padding: 16px 14px;
+    height: 228px;
   }
 
   .photo-stack {
@@ -1524,8 +1419,13 @@ body {
     width: 270px;
   }
 
+  .sputnik-brand-word {
+    font-size: 32px;
+  }
+
   .sputnik-brand-sub {
     right: 22px;
+    font-size: 11px;
   }
 
   .modern-socials {
@@ -1534,19 +1434,19 @@ body {
   }
 
   .modern-social-btn {
-    width: 44px;
-    height: 44px;
-    flex: 0 0 44px;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
   }
 
   .footer-bar {
     flex-direction: column;
     text-align: center;
-    padding: 16px 18px 80px;
+    padding: 16px 18px 76px;
   }
 
   .scroll-top {
-    right: 14px;
-    bottom: 84px;
+    right: 16px;
+    bottom: 72px;
   }
 }
