@@ -664,73 +664,77 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
 // =========================================================================
-  // 5. SPUTNIK RECORDS: ПЛАВНАЯ ДОРОЖКА КОЛЬЦА БЕЗ ЧЁРНОГО КРЮЧКА
+  // 5. SPUTNIK RECORDS: ЧИСТАЯ ДОРОЖКА КОЛЬЦА БЕЗ ЧЁРНОГО КРЮЧКА И РАЗРЫВОВ
   // =========================================================================
   try {
-    const logoRoot = document.querySelector('.sputnik-3d-logo');
     const orbitBackGroup = document.getElementById('orbitBackGroup');
     const orbitFrontGroup = document.getElementById('orbitFrontGroup');
     const tailBackLayer = document.getElementById('tailBackLayer');
     const tailFrontLayer = document.getElementById('tailFrontLayer');
 
     if (orbitBackGroup && orbitFrontGroup && tailBackLayer && tailFrontLayer) {
-      // 1. Убираем чёрные маскирующие линии (#080808), которые давали эффект "крючка" при свечении
-      if (logoRoot) {
-        logoRoot.querySelectorAll('path[stroke="#080808"], path[stroke="#0f0f0f"]').forEach((maskPath) => {
-          maskPath.remove();
-        });
-      }
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const backSvg = orbitBackGroup.closest('svg');
+      const frontSvg = orbitFrontGroup.closest('svg');
 
-      const glowBack = document.getElementById('dotGlowBack');
-      const glowFront = document.getElementById('dotGlowFront');
-      [glowBack, glowFront].forEach((f) => {
+      // 1. Расширяем область фильтров свечения, чтобы ореол нигде не обрезался
+      ['dotGlowBack', 'dotGlowFront'].forEach((id) => {
+        const f = document.getElementById(id);
         if (!f) return;
-        f.setAttribute('x', '-150%');
-        f.setAttribute('y', '-150%');
-        f.setAttribute('width', '400%');
-        f.setAttribute('height', '400%');
+        f.setAttribute('filterUnits', 'userSpaceOnUse');
+        f.setAttribute('x', '-60');
+        f.setAttribute('y', '-60');
+        f.setAttribute('width', '500');
+        f.setAttribute('height', '260');
       });
 
-      const svgNS = 'http://www.w3.org/2000/svg';
+      // 2. Полностью убираем старые шаблоны кольца, чёрные подложки, маски и clip-path
+      [backSvg, frontSvg].forEach((svgEl) => {
+        if (!svgEl) return;
+        svgEl.querySelectorAll('mask, clipPath').forEach((node) => node.remove());
+        svgEl.querySelectorAll('[mask]').forEach((el) => el.removeAttribute('mask'));
+        svgEl.querySelectorAll('[clip-path]').forEach((el) => el.removeAttribute('clip-path'));
+        svgEl
+          .querySelectorAll('path, ellipse, circle, rect, line, polygon, polyline')
+          .forEach((shape) => {
+            if (!shape.closest('defs')) shape.remove();
+          });
+      });
 
-      const frontPaths = Array.from(orbitFrontGroup.querySelectorAll('path'));
-      const backPaths = Array.from(orbitBackGroup.querySelectorAll('path'));
+      // 3. Единая геометрия кольца (передняя и задняя дуги стыкуются пиксель в пиксель справа)
+      const cx = 190;
+      const cy = 64;
+      const rx = 150;
+      const ry = 24;
+      const startAngle = 2.50;  // левый-нижний кончик (под S)
+      const endAngle = -2.30;   // левый-верхний кончик (над P)
+      const totalAngle = endAngle - startAngle; // отрицательный шаг -> против часовой стрелки
 
-      // 2. Делаем концы дорожки кольца мягкими, чтобы не было резкого обрыва
-      const frontSvg = orbitFrontGroup.closest('svg');
-      const backSvg = orbitBackGroup.closest('svg');
+      const xFrontStart = cx + rx * Math.cos(startAngle);
+      const yFrontStart = cy + ry * Math.sin(startAngle);
+      const xRight = cx + rx;
+      const yRight = cy;
+      const xBackEnd = cx + rx * Math.cos(endAngle);
+      const yBackEnd = cy + ry * Math.sin(endAngle);
 
-      function applyTrackFadeGradient(svgEl, pathEl, gradId, isFront) {
-        if (!svgEl || !pathEl) return;
+      // Градиент строго от прозрачного белого к яркому белому (без тёмных цветов)
+      function createRingGradient(svgEl, gradId, x1, x2, stops) {
+        if (!svgEl) return;
         let defs = svgEl.querySelector('defs');
         if (!defs) {
           defs = document.createElementNS(svgNS, 'defs');
           svgEl.insertBefore(defs, svgEl.firstChild);
         }
-
-        const oldGrad = svgEl.querySelector(`#${gradId}`);
-        if (oldGrad) oldGrad.remove();
+        const old = svgEl.querySelector(`#${gradId}`);
+        if (old) old.remove();
 
         const grad = document.createElementNS(svgNS, 'linearGradient');
         grad.setAttribute('id', gradId);
         grad.setAttribute('gradientUnits', 'userSpaceOnUse');
-        grad.setAttribute('x1', '40');
-        grad.setAttribute('y1', '64');
-        grad.setAttribute('x2', '340');
-        grad.setAttribute('y2', '64');
-
-        // Слева концы дорожки плавно растворяются, справа идут сплошной линией
-        const stops = isFront
-          ? [
-              { offset: '0%', opacity: '0' },
-              { offset: '16%', opacity: '0.85' },
-              { offset: '100%', opacity: '0.95' },
-            ]
-          : [
-              { offset: '0%', opacity: '0' },
-              { offset: '22%', opacity: '0.55' },
-              { offset: '100%', opacity: '0.75' },
-            ];
+        grad.setAttribute('x1', x1.toFixed(2));
+        grad.setAttribute('y1', cy.toFixed(2));
+        grad.setAttribute('x2', x2.toFixed(2));
+        grad.setAttribute('y2', cy.toFixed(2));
 
         stops.forEach((s) => {
           const stop = document.createElementNS(svgNS, 'stop');
@@ -741,68 +745,58 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         defs.appendChild(grad);
-        pathEl.setAttribute('stroke', `url(#${gradId})`);
-        pathEl.setAttribute('stroke-linecap', 'round');
       }
 
-      if (frontPaths[0]) applyTrackFadeGradient(frontSvg, frontPaths[0], 'ringTrackGradFront', true);
-      if (backPaths[0]) applyTrackFadeGradient(backSvg, backPaths[0], 'ringTrackGradBack', false);
+      createRingGradient(frontSvg, 'cleanRingGradFront', xFrontStart, xRight, [
+        { offset: '0%', opacity: '0' },
+        { offset: '18%', opacity: '0.45' },
+        { offset: '48%', opacity: '0.88' },
+        { offset: '100%', opacity: '0.96' },
+      ]);
 
-      function samplePathPoints(pathEl, steps) {
-        const len = pathEl.getTotalLength();
-        const pts = [];
-        for (let i = 0; i <= steps; i++) {
-          const pt = pathEl.getPointAtLength((len * i) / steps);
-          pts.push({ x: pt.x, y: pt.y });
-        }
-        return pts;
-      }
+      createRingGradient(backSvg, 'cleanRingGradBack', xBackEnd, xRight, [
+        { offset: '0%', opacity: '0' },
+        { offset: '22%', opacity: '0.40' },
+        { offset: '55%', opacity: '0.82' },
+        { offset: '100%', opacity: '0.96' },
+      ]);
 
-      let trackPoints = [];
+      const frontRingPath = document.createElementNS(svgNS, 'path');
+      frontRingPath.setAttribute(
+        'd',
+        `M ${xFrontStart.toFixed(2)} ${yFrontStart.toFixed(2)} A ${rx} ${ry} 0 0 0 ${xRight.toFixed(2)} ${yRight.toFixed(2)}`
+      );
+      frontRingPath.setAttribute('fill', 'none');
+      frontRingPath.setAttribute('stroke', 'url(#cleanRingGradFront)');
+      frontRingPath.setAttribute('stroke-width', '2.1');
+      frontRingPath.setAttribute('stroke-linecap', 'round');
+      orbitFrontGroup.insertBefore(frontRingPath, orbitFrontGroup.firstChild);
 
-      if (frontPaths.length > 0 && backPaths.length > 0) {
-        let frontPts = samplePathPoints(frontPaths[0], 90);
-        let backPts = samplePathPoints(backPaths[0], 90);
+      const backRingPath = document.createElementNS(svgNS, 'path');
+      backRingPath.setAttribute(
+        'd',
+        `M ${xRight.toFixed(2)} ${yRight.toFixed(2)} A ${rx} ${ry} 0 0 0 ${xBackEnd.toFixed(2)} ${yBackEnd.toFixed(2)}`
+      );
+      backRingPath.setAttribute('fill', 'none');
+      backRingPath.setAttribute('stroke', 'url(#cleanRingGradBack)');
+      backRingPath.setAttribute('stroke-width', '2.1');
+      backRingPath.setAttribute('stroke-linecap', 'round');
+      orbitBackGroup.insertBefore(backRingPath, orbitBackGroup.firstChild);
 
-        if (frontPts[0].x > frontPts[frontPts.length - 1].x) {
-          frontPts.reverse();
-        }
-        if (backPts[0].x < backPts[backPts.length - 1].x) {
-          backPts.reverse();
-        }
+      // Слои хвоста ставим строго поверх дорожки
+      orbitFrontGroup.appendChild(tailFrontLayer);
+      orbitBackGroup.appendChild(tailBackLayer);
 
-        frontPts.forEach((p) => trackPoints.push({ x: p.x, y: p.y, inFront: true }));
-        backPts.forEach((p) => trackPoints.push({ x: p.x, y: p.y, inFront: false }));
-      } else {
-        const cx = 190;
-        const cy = 64;
-        const rx = 150;
-        const ry = 24;
-        const startA = 2.45;
-        const endA = -2.25;
-        const steps = 180;
-        for (let i = 0; i <= steps; i++) {
-          const a = startA + ((endA - startA) * i) / steps;
-          trackPoints.push({
-            x: cx + rx * Math.cos(a),
-            y: cy + ry * Math.sin(a),
-            inFront: Math.sin(a) >= 0,
-          });
-        }
-      }
-
+      // 4. Анимация светлячка по той же самой математической дуге
       function getPointAtProgress(u) {
         const clamped = Math.max(0, Math.min(1, u));
-        const exactIdx = clamped * (trackPoints.length - 1);
-        const idx0 = Math.floor(exactIdx);
-        const idx1 = Math.min(trackPoints.length - 1, idx0 + 1);
-        const frac = exactIdx - idx0;
-        const p0 = trackPoints[idx0];
-        const p1 = trackPoints[idx1];
+        const angle = startAngle + totalAngle * clamped;
+        const sinA = Math.sin(angle);
         return {
-          x: p0.x + (p1.x - p0.x) * frac,
-          y: p0.y + (p1.y - p0.y) * frac,
-          inFront: frac < 0.5 ? p0.inFront : p1.inFront,
+          x: cx + rx * Math.cos(angle),
+          y: cy + ry * sinA,
+          sinA,
+          inFront: sinA >= 0,
         };
       }
 
@@ -815,9 +809,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (u <= 0 || u >= 1) return 0;
         const fadeInLen = 0.22;
         const fadeOutLen = 0.16;
-        const smoothIn = smootherstep(u / fadeInLen);
-        const smoothOut = smootherstep((1 - u) / fadeOutLen);
-        return smoothIn * smoothOut;
+        return smootherstep(u / fadeInLen) * smootherstep((1 - u) / fadeOutLen);
       }
 
       const tailCount = 14;
@@ -899,8 +891,11 @@ document.addEventListener('DOMContentLoaded', () => {
           dotInFront = head.inFront;
         }
 
-        const baseScale = head.inFront ? 1.04 : 0.84;
+        // Плавный масштаб по глубине без резкого скачка на правом изгибе
+        const depth = (head.sinA + 1) * 0.5;
+        const baseScale = 0.84 + 0.22 * depth;
         const scale = baseScale * (0.45 + 0.55 * headFade);
+
         dotGroup.setAttribute(
           'transform',
           `translate(${head.x.toFixed(2)} ${head.y.toFixed(2)}) scale(${scale.toFixed(3)})`
@@ -915,7 +910,6 @@ document.addEventListener('DOMContentLoaded', () => {
   } catch (err) {
     console.error('Ошибка анимации SPUTNIK:', err);
   }
-  
   // =========================================================================
   // 6. 7 ОФИЦИАЛЬНЫХ ССЫЛОК СОЦСЕТЕЙ И ПЛОЩАДОК MIA BOYKA В КОНТАКТАХ
   // =========================================================================
