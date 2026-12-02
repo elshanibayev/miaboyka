@@ -664,15 +664,23 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
 // =========================================================================
-  // 5. SPUTNIK RECORDS: СВЕТЛЯЧОК СТРОГО ПО ЛИНИИ КОЛЬЦА (МЯГКИЙ ВЫХОД)
+  // 5. SPUTNIK RECORDS: ПЛАВНАЯ ДОРОЖКА КОЛЬЦА БЕЗ ЧЁРНОГО КРЮЧКА
   // =========================================================================
   try {
+    const logoRoot = document.querySelector('.sputnik-3d-logo');
     const orbitBackGroup = document.getElementById('orbitBackGroup');
     const orbitFrontGroup = document.getElementById('orbitFrontGroup');
     const tailBackLayer = document.getElementById('tailBackLayer');
     const tailFrontLayer = document.getElementById('tailFrontLayer');
 
     if (orbitBackGroup && orbitFrontGroup && tailBackLayer && tailFrontLayer) {
+      // 1. Убираем чёрные маскирующие линии (#080808), которые давали эффект "крючка" при свечении
+      if (logoRoot) {
+        logoRoot.querySelectorAll('path[stroke="#080808"], path[stroke="#0f0f0f"]').forEach((maskPath) => {
+          maskPath.remove();
+        });
+      }
+
       const glowBack = document.getElementById('dotGlowBack');
       const glowFront = document.getElementById('dotGlowFront');
       [glowBack, glowFront].forEach((f) => {
@@ -685,12 +693,60 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const svgNS = 'http://www.w3.org/2000/svg';
 
-      const frontPaths = Array.from(orbitFrontGroup.querySelectorAll('path')).filter(
-        (p) => p.getAttribute('stroke') !== '#080808'
-      );
-      const backPaths = Array.from(orbitBackGroup.querySelectorAll('path')).filter(
-        (p) => p.getAttribute('stroke') !== '#080808'
-      );
+      const frontPaths = Array.from(orbitFrontGroup.querySelectorAll('path'));
+      const backPaths = Array.from(orbitBackGroup.querySelectorAll('path'));
+
+      // 2. Делаем концы дорожки кольца мягкими, чтобы не было резкого обрыва
+      const frontSvg = orbitFrontGroup.closest('svg');
+      const backSvg = orbitBackGroup.closest('svg');
+
+      function applyTrackFadeGradient(svgEl, pathEl, gradId, isFront) {
+        if (!svgEl || !pathEl) return;
+        let defs = svgEl.querySelector('defs');
+        if (!defs) {
+          defs = document.createElementNS(svgNS, 'defs');
+          svgEl.insertBefore(defs, svgEl.firstChild);
+        }
+
+        const oldGrad = svgEl.querySelector(`#${gradId}`);
+        if (oldGrad) oldGrad.remove();
+
+        const grad = document.createElementNS(svgNS, 'linearGradient');
+        grad.setAttribute('id', gradId);
+        grad.setAttribute('gradientUnits', 'userSpaceOnUse');
+        grad.setAttribute('x1', '40');
+        grad.setAttribute('y1', '64');
+        grad.setAttribute('x2', '340');
+        grad.setAttribute('y2', '64');
+
+        // Слева концы дорожки плавно растворяются, справа идут сплошной линией
+        const stops = isFront
+          ? [
+              { offset: '0%', opacity: '0' },
+              { offset: '16%', opacity: '0.85' },
+              { offset: '100%', opacity: '0.95' },
+            ]
+          : [
+              { offset: '0%', opacity: '0' },
+              { offset: '22%', opacity: '0.55' },
+              { offset: '100%', opacity: '0.75' },
+            ];
+
+        stops.forEach((s) => {
+          const stop = document.createElementNS(svgNS, 'stop');
+          stop.setAttribute('offset', s.offset);
+          stop.setAttribute('stop-color', '#ffffff');
+          stop.setAttribute('stop-opacity', s.opacity);
+          grad.appendChild(stop);
+        });
+
+        defs.appendChild(grad);
+        pathEl.setAttribute('stroke', `url(#${gradId})`);
+        pathEl.setAttribute('stroke-linecap', 'round');
+      }
+
+      if (frontPaths[0]) applyTrackFadeGradient(frontSvg, frontPaths[0], 'ringTrackGradFront', true);
+      if (backPaths[0]) applyTrackFadeGradient(backSvg, backPaths[0], 'ringTrackGradBack', false);
 
       function samplePathPoints(pathEl, steps) {
         const len = pathEl.getTotalLength();
@@ -755,11 +811,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return x * x * x * (x * (x * 6 - 15) + 10);
       }
 
-      // Мягкое проявление в начале кольца (fadeInLen = 0.22) и плавное угасание в конце (fadeOutLen = 0.14)
       function getEdgeFade(u) {
         if (u <= 0 || u >= 1) return 0;
         const fadeInLen = 0.22;
-        const fadeOutLen = 0.14;
+        const fadeOutLen = 0.16;
         const smoothIn = smootherstep(u / fadeInLen);
         const smoothOut = smootherstep((1 - u) / fadeOutLen);
         return smoothIn * smoothOut;
@@ -844,7 +899,6 @@ document.addEventListener('DOMContentLoaded', () => {
           dotInFront = head.inFront;
         }
 
-        // Точка мягко раскрывается по размеру вместе с проявлением свечения
         const baseScale = head.inFront ? 1.04 : 0.84;
         const scale = baseScale * (0.45 + 0.55 * headFade);
         dotGroup.setAttribute(
