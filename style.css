@@ -182,6 +182,17 @@ body {
 }
 
 /* Навигационные точки вокруг портрета: увеличивается ТОЛЬКО точка */
+@keyframes nav-dot-blink {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.55);
+  }
+  50% {
+    opacity: 0.25;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.12);
+  }
+}
+
 .nav-point {
   position: absolute;
   z-index: 4;
@@ -201,14 +212,15 @@ body {
 }
 
 .nav-point i {
-  width: 26px;
-  height: 26px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.28);
   display: grid;
   place-items: center;
   font-style: normal;
-  box-shadow: 0 0 18px rgba(255, 255, 255, 0.16);
+  box-shadow: 0 0 22px rgba(255, 255, 255, 0.45);
+  animation: nav-dot-blink 1.5s infinite ease-in-out;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
               background 0.25s ease,
               box-shadow 0.25s ease;
@@ -216,16 +228,26 @@ body {
 
 .nav-point i::after {
   content: '';
-  width: 10px;
-  height: 10px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
   background: #ffffff;
 }
 
+.point-tracks i {
+  animation-delay: 0.25s;
+}
+
+.point-contacts i {
+  animation-delay: 0.5s;
+}
+
 .nav-point:hover i {
+  animation: none;
+  opacity: 1;
   transform: scale(1.3);
-  background: rgba(255, 255, 255, 0.38);
-  box-shadow: 0 0 22px rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: 0 0 26px rgba(223, 147, 19, 0.75);
 }
 
 .point-tour { left: 12%; top: 40%; text-align: left; align-items: flex-start; }
@@ -383,7 +405,7 @@ body {
 }
 
 /* =========================================================================
-   1. ОБ АРТИСТЕ — ТЕКСТ И СТЕК ИЗ 3 ФОТО
+1. ОБ АРТИСТЕ — ТЕКСТ И СТЕК ИЗ 3 ФОТО
    ========================================================================= */
 .about-grid {
   display: grid;
@@ -489,7 +511,7 @@ body {
 }
 
 /* =========================================================================
-   2. ГАСТРОЛЬНЫЙ ГРАФИК — БИЛЕТЫ С ТОЧКАМИ РАЗРЕЗА
+2. ГАСТРОЛЬНЫЙ ГРАФИК — БИЛЕТЫ С ТОЧКАМИ РАЗРЕЗА
    ========================================================================= */
 .tickets-grid {
   margin-top: 30px;
@@ -626,7 +648,7 @@ body {
 }
 
 /* =========================================================================
-   3. ТРЕКИ — DRAG & MOVE + КНОПКИ БЕЗ ЗАЛИПАНИЯ
+3. ТРЕКИ — DRAG & MOVE + КНОПКИ БЕЗ ЗАЛИПАНИЯ
    ========================================================================= */
 .tracks.section {
   padding-bottom: 36px;
@@ -746,7 +768,7 @@ body {
 }
 
 /* =========================================================================
-   4. КОНТАКТЫ — МИНИМАЛИСТИЧНЫЙ ФИНАЛЬНЫЙ ЭКРАН + SPUTNIK RECORDS
+4. КОНТАКТЫ — МИНИМАЛИСТИЧНЫЙ ФИНАЛЬНЫЙ ЭКРАН + SPUTNIK RECORDS
    ========================================================================= */
 .contacts {
   position: relative;
@@ -1375,13 +1397,13 @@ body {
   }
 
   .nav-point i {
-    width: 22px;
-    height: 22px;
+    width: 28px;
+    height: 28px;
   }
 
   .nav-point i::after {
-    width: 8px;
-    height: 8px;
+    width: 11px;
+    height: 11px;
   }
 }
 
