@@ -181,7 +181,7 @@ body {
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
 }
 
-/* Навигационные точки вокруг портрета: компактный радиус и медленное дыхание */
+/* Навигационные точки вокруг портрета: медленное плавное дыхание */
 @keyframes nav-dot-breathe {
   0%, 100% {
     opacity: 1;
@@ -201,6 +201,17 @@ body {
   50% {
     background-color: rgba(255, 255, 255, 0.13);
     box-shadow: 0 0 0 5px rgba(255, 248, 235, 0), 0 0 6px rgba(255, 248, 235, 0.08);
+  }
+}
+
+@keyframes nav-ring-breathe-mobile {
+  0%, 100% {
+    background-color: rgba(255, 255, 255, 0.24);
+    box-shadow: 0 0 0 0 rgba(255, 248, 235, 0.24), 0 0 8px rgba(255, 248, 235, 0.18);
+  }
+  50% {
+    background-color: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 0 2px rgba(255, 248, 235, 0), 0 0 3px rgba(255, 248, 235, 0.06);
   }
 }
 
@@ -1414,17 +1425,18 @@ body {
 
   .nav-point {
     font-size: 12px;
-    gap: 6px;
+    gap: 5px;
   }
 
   .nav-point i {
-    width: 24px;
-    height: 24px;
+    width: 18px;
+    height: 18px;
+    animation-name: nav-ring-breathe-mobile;
   }
 
   .nav-point i::after {
-    width: 10px;
-    height: 10px;
+    width: 7px;
+    height: 7px;
   }
 }
 
@@ -1452,6 +1464,21 @@ body {
   .point-tour { left: 4%; top: 42%; }
   .point-tracks { right: 6%; top: 24%; }
   .point-contacts { right: 4%; top: 54%; }
+
+  .nav-point {
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .nav-point i {
+    width: 16px;
+    height: 16px;
+  }
+
+  .nav-point i::after {
+    width: 6px;
+    height: 6px;
+  }
 
   .clips-carousel {
     margin-top: -96px;
