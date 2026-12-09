@@ -181,37 +181,26 @@ body {
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 88%, transparent 100%);
 }
 
-/* Навигационные точки вокруг портрета: медленное плавное дыхание */
+/* Навигационные точки вокруг портрета: исходный размер + медленное дыхание */
+@keyframes nav-ring-breathe {
+  0%, 100% {
+    background: rgba(255, 255, 255, 0.28);
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.26);
+  }
+  50% {
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.06);
+  }
+}
+
 @keyframes nav-dot-breathe {
   0%, 100% {
     opacity: 1;
-    transform: scale(1.04);
+    transform: scale(1.06);
   }
   50% {
-    opacity: 0.42;
-    transform: scale(0.9);
-  }
-}
-
-@keyframes nav-ring-breathe {
-  0%, 100% {
-    background-color: rgba(255, 255, 255, 0.25);
-    box-shadow: 0 0 0 0 rgba(255, 248, 235, 0.28), 0 0 14px rgba(255, 248, 235, 0.24);
-  }
-  50% {
-    background-color: rgba(255, 255, 255, 0.13);
-    box-shadow: 0 0 0 5px rgba(255, 248, 235, 0), 0 0 6px rgba(255, 248, 235, 0.08);
-  }
-}
-
-@keyframes nav-ring-breathe-mobile {
-  0%, 100% {
-    background-color: rgba(255, 255, 255, 0.24);
-    box-shadow: 0 0 0 0 rgba(255, 248, 235, 0.24), 0 0 8px rgba(255, 248, 235, 0.18);
-  }
-  50% {
-    background-color: rgba(255, 255, 255, 0.12);
-    box-shadow: 0 0 0 2px rgba(255, 248, 235, 0), 0 0 3px rgba(255, 248, 235, 0.06);
+    opacity: 0.38;
+    transform: scale(0.86);
   }
 }
 
@@ -234,25 +223,26 @@ body {
 }
 
 .nav-point i {
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.24);
   display: grid;
   place-items: center;
   font-style: normal;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.16);
   animation: nav-ring-breathe 4.4s infinite ease-in-out;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-              background 0.35s ease,
-              box-shadow 0.35s ease;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              background 0.25s ease,
+              box-shadow 0.25s ease;
 }
 
 .nav-point i::after {
   content: '';
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  background: #fffaf2;
+  background: #ffffff;
   animation: nav-dot-breathe 4.4s infinite ease-in-out;
 }
 
@@ -273,9 +263,9 @@ body {
 }
 
 .nav-point:hover i {
-  transform: scale(1.22);
-  background: rgba(255, 255, 255, 0.36);
-  box-shadow: 0 0 18px rgba(223, 147, 19, 0.55);
+  transform: scale(1.3);
+  background: rgba(255, 255, 255, 0.38);
+  box-shadow: 0 0 22px rgba(255, 255, 255, 0.45);
 }
 
 .nav-point:hover i::after {
@@ -1425,18 +1415,17 @@ body {
 
   .nav-point {
     font-size: 12px;
-    gap: 5px;
+    gap: 6px;
   }
 
   .nav-point i {
-    width: 18px;
-    height: 18px;
-    animation-name: nav-ring-breathe-mobile;
+    width: 22px;
+    height: 22px;
   }
 
   .nav-point i::after {
-    width: 7px;
-    height: 7px;
+    width: 8px;
+    height: 8px;
   }
 }
 
@@ -1464,21 +1453,6 @@ body {
   .point-tour { left: 4%; top: 42%; }
   .point-tracks { right: 6%; top: 24%; }
   .point-contacts { right: 4%; top: 54%; }
-
-  .nav-point {
-    font-size: 11px;
-    gap: 4px;
-  }
-
-  .nav-point i {
-    width: 16px;
-    height: 16px;
-  }
-
-  .nav-point i::after {
-    width: 6px;
-    height: 6px;
-  }
 
   .clips-carousel {
     margin-top: -96px;
